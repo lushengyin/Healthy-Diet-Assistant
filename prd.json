@@ -282,8 +282,8 @@
         "Verify in browser using dev-browser skill"
       ],
       "priority": 14,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Implemented AI chat endpoint POST /api/v1/ai/chat with context injection (user profile + today's records + recent dates), quota checking (free: 1/day, Pro: 20/day), AiCallLog logging. Chat page (pages/chat) with message bubbles, suggested question chips, loading/error states. 12 new tests, 81 total passing. ruff + mypy clean."
     },
     {
       "id": "US-015",

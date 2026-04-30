@@ -199,3 +199,15 @@
   - Mini-program weekly-report page follows same structural pattern as three-day-report: loading → error → empty/no-data → gated content → upgrade CTA
 ---
 
+## 2026-05-01 - US-014
+- What was implemented: AI diet chat (Q&A) — ChatRequest/ChatResponse Pydantic schemas, AIChatService with context building (user profile + today's food records + recent 3-day dates + dietary constraints), POST /api/v1/ai/chat endpoint with Redis quota checking (free: 1/day, Pro: 20/day), AiCallLog logging for all AI calls, "ai_chat" scene registered in LLMProvider, pages/chat mini-program page with chat-style UI (message bubbles, user/AI avatars, loading animation "小谷正在思考...", error state "小谷暂时无法回答，请稍后再试", suggested question chips, input field with send button).
+- Files changed: app/schemas/ai_chat.py (new), app/services/ai_chat.py (new), app/api/v1/ai_chat.py (new), app/ai/llm_provider.py (added ai_chat scene), app/api/v1/router.py (register ai_chat_router), miniprogram/pages/chat/chat.{js,json,wxml,wxss} (new), miniprogram/app.json (register chat page), tests/test_ai_chat.py (new, 12 tests)
+- **Learnings for future iterations:**
+  - Chat quota uses the same `SubscriptionService.check_and_increment` pattern as food records — just pass "chat" as the resource
+  - When patching Redis in tests, patch `app.services.subscription.get_redis` (not the endpoint module) since quota checks go through SubscriptionService
+  - AI chat responses use JSON format even for conversational output: `{answer, related_to_today, disclaimer}` — keeps the structured data consistent with other LLM scenes
+  - Mini-program chat UI follows a simple messages array pattern: push user message, push loading placeholder, replace on response/error
+  - The `ai_unavailable` flag in service response signals graceful degradation when LLM is not configured — endpoint still returns 200 with fallback text
+  - Suggested questions are defined as a constant array in the page JS — no dynamic generation needed
+---
+
