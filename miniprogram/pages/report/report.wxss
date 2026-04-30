@@ -21,10 +21,71 @@
   margin-top: 16rpx;
 }
 
-.meal-summary-text {
+/* Score Change */
+.score-change {
+  margin-top: 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+}
+
+.score-change-up {
+  font-size: var(--font-sm);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.score-change-down {
+  font-size: var(--font-sm);
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.score-change-flat {
+  font-size: var(--font-sm);
+  color: var(--color-text-hint);
+}
+
+.score-change-vs {
+  font-size: var(--font-xs);
+  color: var(--color-text-hint);
+}
+
+/* Meal Summary */
+.meal-summary-list {
+  margin-top: 8rpx;
+}
+
+.meal-summary-group {
+  margin-bottom: 16rpx;
+}
+
+.meal-summary-group:last-child {
+  margin-bottom: 0;
+}
+
+.meal-summary-type {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--color-text);
+  display: block;
+  margin-bottom: 4rpx;
+}
+
+.meal-summary-item {
+  display: flex;
+  align-items: baseline;
+  padding: 4rpx 0 4rpx 16rpx;
   font-size: var(--font-sm);
   color: var(--color-text-secondary);
-  line-height: 1.6;
+  line-height: 1.5;
+}
+
+.meal-summary-dot {
+  color: var(--color-primary);
+  margin-right: 8rpx;
+  flex-shrink: 0;
 }
 
 /* Nutrition */
@@ -77,12 +138,27 @@
   background: #9C27B0;
 }
 
+.nutrition-bar.fiber {
+  background: #8D6E63;
+}
+
 .nutrition-value {
   width: 160rpx;
   font-size: var(--font-xs);
   color: var(--color-text-hint);
   text-align: right;
   flex-shrink: 0;
+}
+
+/* Tomorrow Tip */
+.tip-card {
+  border-left: 6rpx solid var(--color-primary);
+}
+
+.tip-text {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.6;
 }
 
 /* Highlights & Concerns */

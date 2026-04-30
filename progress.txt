@@ -138,3 +138,17 @@
   - Page `onShow()` lifecycle fires every time the tab becomes visible — use it for refreshing data (quota + records)
 ---
 
+## 2026-05-01 - US-010
+- What was implemented: Enhanced the existing report tab page (`pages/report/report`) into a full daily summary page. Fixed nutrition display to use nested data keys (`nutrition.calories.actual/target` instead of flat `calories_actual/target`), added score change indicator (↑/↓/持平 with value), structured meal summary section iterating per meal type (breakfast/lunch/dinner/snack) with food items listed, tomorrow tip card with green left border accent, fiber nutrition bar, pull-to-refresh triggers report generation on pull-down. Free users see basic summary with Pro upgrade prompt; Pro-gated content (highlights, concerns, tomorrow tip, score change) is backend-enforced.
+- Files changed: miniprogram/pages/report/report.{js,wxml,wxss} (enhanced), prd.json (US-010 passes: true)
+- **Learnings for future iterations:**
+  - Backend daily report stores nutrition as nested objects: `{calories: {actual, target, unit}, protein: {...}, ...}` — NOT flat keys like `calories_actual`. The existing WXML had a latent bug using flat keys that would display zeros.
+  - `tomorrow_tip` is stored in `report.suggestions[0].text` and `score_change` in `report.suggestions[1].score_change` — both are stripped for free users by `_gate_report_for_plan()`.
+  - `report.summary.meal_summary` is a structured object `{breakfast: [...], lunch: [...], dinner: [...], snack: [...]}` — not a flat string. Iterate with `wx:for` over meal types.
+  - Use `config.MEAL_LABELS` and `config.MEAL_ICONS` to build display metadata from `config.MEAL_TYPES` string array.
+  - CSS `conic-gradient` can dynamically render the score ring with inline style: `background: conic-gradient(color {{score * 3.6}}deg, #eee 0deg)`.
+  - `enablePullDownRefresh: true` in page.json — then `onPullDownRefresh()` fires on pull gesture.
+  - Mini-program is JavaScript (not TypeScript), so no frontend typecheck — backend `mypy strict` + `ruff` remain the quality gate.
+---
+
+
