@@ -33,3 +33,20 @@ Started: Fri May  1 01:53:55 CST 2026
   - `app.dependency_overrides` pattern works well for testing authenticated endpoints
 ---
 
+## Fri May  1 02:20:00 CST 2026 - US-003
+- Created `app/models/food_record.py`: FoodRecord SQLAlchemy model with UUID PK, FK to users, meal_type, raw_text, JSONB fields (parsed_foods, nutrition), numeric estimates, recorded_at, timestamps
+- Created `app/schemas/food_record.py`: Pydantic request/response schemas (FoodRecordCreate, FoodRecordUpdate, FoodRecordResponse, FoodRecordsByMealType, FoodRecordListResponse)
+- Created `app/api/v1/food_records.py`: Full CRUD API — POST create, GET /today grouped by meal_type, GET list with date range + pagination, GET/{id} detail, PUT/{id} update, DELETE/{id} hard delete
+- Updated `app/models/__init__.py`: Exported FoodRecord for Alembic discovery
+- Updated `app/api/v1/router.py`: Mounted food_records router
+- Created Alembic migration `4b5c6d7e8f9a_add_food_records.py` with composite index on (user_id, recorded_at DESC)
+- Created `tests/test_food_records.py`: 11 tests covering create, validation, today grouping, list with pagination, detail, update, delete, 404, unauth
+- **Files changed:** app/models/food_record.py, app/models/__init__.py, app/schemas/food_record.py, app/api/v1/food_records.py, app/api/v1/router.py, alembic/versions/4b5c6d7e8f9a_add_food_records.py, tests/test_food_records.py, prd.json
+- **Learnings for future iterations:**
+  - When using `model_validate(orm_obj)` in endpoints, tests with `AsyncMock` session must mock `refresh` side-effect to populate db-generated fields (id, timestamps)
+  - Date filtering uses `date.today()` + UTC timezone boundaries for `/today` endpoint
+  - Composite index creation in migration requires `sa.text("recorded_at DESC")` for the DESC component
+  - Food records are hard-deleted (not soft-deleted) — the table schema doesn't include deleted_at
+  - The `FoodRecordsByMealType` response model groups records by meal_type for the mini-program's meal card display
+---
+
