@@ -161,3 +161,27 @@
   display: block;
   line-height: 1.5;
 }
+
+.paywall-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 16rpx;
+}
+
+.paywall-actions .btn-primary {
+  padding: 14rpx 32rpx;
+  background: #4CAF50;
+  color: #fff;
+  border-radius: 40rpx;
+  font-size: var(--font-sm);
+  border: none;
+}
+
+.paywall-actions .btn-outline {
+  padding: 14rpx 32rpx;
+  background: #fff;
+  color: #4CAF50;
+  border-radius: 40rpx;
+  font-size: var(--font-sm);
+  border: 2rpx solid #4CAF50;
+}

@@ -220,8 +220,8 @@
         "Verify in browser using dev-browser skill"
       ],
       "priority": 11,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Subscription page created — plan status card, monthly/yearly pricing cards with savings badge, feature comparison table, WeChat payment flow (create-order → wx.requestPayment → success animation), payment error handling, Pro feature gating (weekly report lock, 3-day paywall trigger on homepage), profile navigation to subscription page."
     },
     {
       "id": "US-012",
@@ -240,8 +240,8 @@
         "Verify in browser using dev-browser skill"
       ],
       "priority": 12,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Backend: ThreeDayDiagnosisService with AI prompt + retry + AiCallLog logging, GET /api/v1/reports/diagnosis/three-days endpoint with Redis lock and plan gating (free: preview score + first sentence of core_insight + upgrade CTA; Pro: full diagnosis). Frontend: pages/three-day-report with score ring, trends (up/down/stable), good signs (green), warning signs (yellow), core insight, numbered suggestions, insufficient data state, upgrade CTA. Homepage paywall card updated with '查看诊断' button linking to three-day-report. mypy + ruff clean."
     },
     {
       "id": "US-013",

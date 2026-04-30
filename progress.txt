@@ -1,5 +1,11 @@
 ## Codebase Patterns
 - Use `pydantic-settings` with `SettingsConfigDict(env_file=".env")` for all configuration
+- WeChat payment flow: `api.createPaymentOrder(plan)` → `wx.requestPayment({ timeStamp, nonceStr, package, signType, paySign })` — all params come from backend response
+- Plan pricing is NEVER trusted from client — backend reads from server-side PLAN_PRICES dict
+- Pro feature gating: `wx:if="{{isFree}}"` shows lock icon + upgrade CTA; backend strips Pro-only content for free users
+- `wx.navigateTo()` for non-tab pages (must be registered in `app.json` pages array); `wx.switchTab()` for tab bar pages
+- `wx.setStorageSync` / `wx.getStorageSync` for local data persistence (JWT tokens, profile, recording history)
+- Behavior-triggered paywalls: non-blocking CTAs after milestone conditions — never block core user flows
 - Use `async_session_factory` pattern for SQLAlchemy 2.0 async sessions
 - Use `Annotated[Type, Depends(...)]` for FastAPI dependency injection shortcuts
 - Use `lifespan` context manager for app startup/shutdown (e.g., Redis connection cleanup, scheduler init/shutdown)
@@ -151,4 +157,29 @@
   - Mini-program is JavaScript (not TypeScript), so no frontend typecheck — backend `mypy strict` + `ruff` remain the quality gate.
 ---
 
+## 2026-05-01 - US-011
+- What was implemented: Subscription page (`pages/subscription`) with current plan status card, two pricing cards (monthly ¥19.9 / yearly ¥99 with "省 ¥140" savings badge), feature comparison table (7 features free vs Pro), WeChat payment flow (create-order → `wx.requestPayment()` → success animation), payment error handling (cancel/fail states). Pro feature gating in UI: weekly report section on report page with lock icon + upgrade CTA for free users, behavior-triggered paywall on homepage after 3 consecutive recording days ("3天诊断已生成，开通 Pro 查看"). Profile page updated to navigate to subscription page via "会员中心" menu item.
+- Files changed: `miniprogram/pages/subscription/subscription.{js,json,wxml,wxss}` (new), `miniprogram/app.json` (register subscription page), `miniprogram/pages/profile/profile.js` (goSubscription now navigates), `miniprogram/pages/report/report.{js,wxml,wxss}` (weekly report lock, goSubscription fix), `miniprogram/pages/index/index.{js,wxml,wxss}` (consecutive day tracking, paywall card)
+- **Learnings for future iterations:**
+  - WeChat payment flow: create-order API returns `prepay_id`, `time_stamp`, `nonce_str`, `package`, `pay_sign` — feed directly into `wx.requestPayment({ timeStamp, nonceStr, package, signType, paySign })`
+  - Plan pricing amount is NEVER trusted from client — the create-order endpoint ignores any client-requested amount and reads from server PLAN_PRICES
+  - Payment failure detection: `err.errMsg.includes('cancel')` for user cancellation, otherwise general error
+  - Consecutive recording day tracking uses `wx.setStorageSync` with date strings in YYYY-MM-DD format — simple but effective for paywall triggers
+  - Behavior-triggered paywalls should be non-blocking CTAs — show upgrade entry but don't block core recording flow
+  - Pro-gated features (weekly report, diagnosis): show lock icon + upgrade CTA for free users, full content for Pro users
+  - `wx.navigateTo()` works for non-tab pages that are registered in `app.json`'s pages array — subscription page is non-tab
+---
+
+## 2026-05-01 - US-012
+- What was implemented: 3-day trend diagnosis — Backend: ThreeDayDiagnosisService with AI prompt (analyzes nutrition trends, meal regularity, food patterns), LLM integration with retry + AiCallLog logging, GET /api/v1/reports/diagnosis/three-days endpoint with Redis lock and plan gating (free users get preview: score + first sentence of core_insight + upgrade CTA; Pro gets full: trends, good_signs, warning_signs, core_insight, actionable_suggestions). Frontend: pages/three-day-report page with score ring (conic-gradient), trends section (↑/↓/→ direction indicators), good signs (green), warning signs (yellow), core insight card, numbered suggestion items, insufficient data state ("记录满3天后解锁"), error state with retry button, Pro upgrade CTA. Homepage paywall card updated with "查看诊断" button linking to three-day-report.
+- Files changed: `app/schemas/diagnosis.py` (new), `app/services/diagnosis.py` (new), `app/api/v1/diagnosis.py` (new), `app/ai/llm_provider.py` (add three_day_diagnosis scene), `app/api/v1/router.py` (register diagnosis_router), `miniprogram/pages/three-day-report/three-day-report.{js,json,wxml,wxss}` (new), `miniprogram/app.json` (register page), `miniprogram/utils/api.js` (add getThreeDayDiagnosis), `miniprogram/pages/index/index.{js,wxml,wxss}` (add goThreeDayReport, update paywall card)
+- **Learnings for future iterations:**
+  - Three-day diagnosis requires at least 3 distinct dates with food records — queried via `BETWEEN (today - 3 days) AND tomorrow` and grouped by date
+  - Plan gating pattern for diagnosis: `_gate_diagnosis_for_plan()` returns full data for Pro, preview (score + first sentence of insight) for free
+  - Diagnosis uses on-the-fly computation (no persistent model) — AI generates fresh each time, results not stored in DB
+  - Free preview truncates `core_insight` to first sentence by splitting on Chinese period "。"
+  - New LLM scenes must be registered in both `_build_messages` scenes dict AND a `build_*_prompt` function
+  - Redis lock for diagnosis uses shorter TTL (60s) than report lock (300s) since computation is quicker
+  - The `three_day_score` field in JSON response is `int | None` — handle null before rendering conic-gradient
+---
 

@@ -1,0 +1,96 @@
+<view class="container">
+  <!-- Loading State -->
+  <view wx:if="{{loading}}" class="loading-container">
+    <text class="loading-text">小谷正在分析...</text>
+    <text class="loading-sub">正在分析您最近3天的饮食数据</text>
+  </view>
+
+  <!-- Error State -->
+  <view wx:elif="{{errorMessage}}" class="error-state">
+    <text class="error-icon">⚠️</text>
+    <text class="error-text">{{errorMessage}}</text>
+    <button class="btn-retry" bindtap="loadDiagnosis">重试</button>
+  </view>
+
+  <!-- Insufficient Data State -->
+  <view wx:elif="{{insufficientData}}" class="empty-state">
+    <text class="empty-icon">📊</text>
+    <text class="empty-title">记录满3天后解锁</text>
+    <text class="empty-desc">连续记录饮食3天后，小谷就能为您分析饮食趋势啦～</text>
+    <text class="empty-hint">坚持记录，健康数据更有价值</text>
+    <view class="empty-motivation">
+      <text class="empty-motivation-icon">💪</text>
+      <text>每一天的记录都是对健康的小小投资</text>
+    </view>
+  </view>
+
+  <!-- Diagnosis Content -->
+  <view wx:else>
+    <!-- Score Header -->
+    <view class="score-header">
+      <view class="score-ring" style="background: conic-gradient(#4CAF50 {{diagnosis.three_day_score * 3.6}}deg, #eee {{diagnosis.three_day_score * 3.6}}deg)">
+        <view class="score-ring-inner">
+          <text class="score-value">{{diagnosis.three_day_score}}</text>
+          <text class="score-label">3天趋势分</text>
+        </view>
+      </view>
+      <text class="score-desc">基于近3天饮食习惯综合评估</text>
+    </view>
+
+    <!-- Trends Section -->
+    <view wx:if="{{diagnosis.trends && diagnosis.trends.length > 0}}" class="section card">
+      <text class="section-title">📈 营养趋势</text>
+      <view wx:for="{{diagnosis.trends}}" wx:key="metric" class="trend-item">
+        <view class="trend-header">
+          <text class="trend-metric">{{item.metric}}</text>
+          <view class="trend-direction {{item.direction === 'up' ? 'dir-up' : (item.direction === 'down' ? 'dir-down' : 'dir-stable')}}">
+            <text>{{item.direction === 'up' ? '↑' : (item.direction === 'down' ? '↓' : '→')}}</text>
+          </view>
+        </view>
+        <text class="trend-current">{{item.current}}</text>
+        <text class="trend-assessment">{{item.assessment}}</text>
+      </view>
+    </view>
+
+    <!-- Good Signs -->
+    <view wx:if="{{diagnosis.good_signs && diagnosis.good_signs.length > 0}}" class="section card">
+      <text class="section-title">✅ 好的信号</text>
+      <view wx:for="{{diagnosis.good_signs}}" wx:key="*this" class="sign-item good-sign">
+        <text class="sign-icon">✅</text>
+        <text class="sign-text">{{item}}</text>
+      </view>
+    </view>
+
+    <!-- Warning Signs -->
+    <view wx:if="{{diagnosis.warning_signs && diagnosis.warning_signs.length > 0}}" class="section card">
+      <text class="section-title">⚠️ 需要关注</text>
+      <view wx:for="{{diagnosis.warning_signs}}" wx:key="*this" class="sign-item warning-sign">
+        <text class="sign-icon">⚠️</text>
+        <text class="sign-text">{{item}}</text>
+      </view>
+    </view>
+
+    <!-- Core Insight -->
+    <view wx:if="{{diagnosis.core_insight}}" class="section card insight-card">
+      <text class="section-title">💡 核心洞察</text>
+      <text class="insight-text">{{diagnosis.core_insight}}</text>
+    </view>
+
+    <!-- Actionable Suggestions -->
+    <view wx:if="{{diagnosis.actionable_suggestions && diagnosis.actionable_suggestions.length > 0}}" class="section card">
+      <text class="section-title">🎯 改善建议</text>
+      <view wx:for="{{diagnosis.actionable_suggestions}}" wx:key="*this" class="suggestion-item">
+        <text class="suggestion-num">{{index + 1}}</text>
+        <text class="suggestion-text">{{item}}</text>
+      </view>
+    </view>
+
+    <!-- Pro Upgrade CTA -->
+    <view wx:if="{{isFree}}" class="card upgrade-card">
+      <text class="upgrade-icon">🔒</text>
+      <text class="upgrade-title">以上为免费预览</text>
+      <text class="upgrade-desc">{{diagnosis.upgrade_prompt || '开通 Pro 查看完整3天饮食趋势分析和个性化改善建议'}}</text>
+      <button class="btn-upgrade" bindtap="goSubscription">开通 Pro 解锁完整报告</button>
+    </view>
+  </view>
+</view>

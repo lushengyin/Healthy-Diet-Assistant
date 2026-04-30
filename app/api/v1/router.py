@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from app.api.v1.auth import router as auth_router
 from app.api.v1.daily_reports import router as daily_reports_router
+from app.api.v1.diagnosis import router as diagnosis_router
 from app.api.v1.food_records import router as food_records_router
 from app.api.v1.health import router as health_router
 from app.api.v1.payment import router as payment_router
@@ -14,5 +15,6 @@ api_router.include_router(auth_router)
 api_router.include_router(users_router)
 api_router.include_router(food_records_router)
 api_router.include_router(daily_reports_router)
+api_router.include_router(diagnosis_router)
 api_router.include_router(subscription_router)
 api_router.include_router(payment_router)

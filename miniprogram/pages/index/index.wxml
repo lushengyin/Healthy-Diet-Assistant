@@ -83,8 +83,11 @@
       <text class="paywall-fire">🔥</text>
       <text class="paywall-title">已连续记录{{consecutiveDays}}天</text>
     </view>
-    <text class="paywall-desc">3天诊断已生成，开通 Pro 查看饮食趋势分析</text>
-    <button class="btn-primary" bindtap="goSubscription" style="margin-top: 12rpx; padding: 14rpx 0; font-size: var(--font-sm);">查看 Pro 方案</button>
+    <text class="paywall-desc">3天诊断已生成，查看饮食趋势分析</text>
+    <view class="paywall-actions">
+      <button class="btn-outline" bindtap="goThreeDayReport" style="margin-right: 16rpx;">查看诊断</button>
+      <button class="btn-primary" bindtap="goSubscription">开通 Pro</button>
+    </view>
   </view>
 
   <!-- Loading State -->

@@ -256,5 +256,9 @@ Page({
 
   goSubscription() {
     wx.navigateTo({ url: '/pages/subscription/subscription' });
+  },
+
+  goThreeDayReport() {
+    wx.navigateTo({ url: '/pages/three-day-report/three-day-report' });
   }
 });

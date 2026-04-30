@@ -6,7 +6,8 @@
     "pages/report/report",
     "pages/profile/profile",
     "pages/record-detail/record-detail",
-    "pages/subscription/subscription"
+    "pages/subscription/subscription",
+    "pages/three-day-report/three-day-report"
   ],
   "window": {
     "backgroundTextStyle": "light",

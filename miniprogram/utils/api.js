@@ -137,6 +137,11 @@ function aiChat(question) {
   });
 }
 
+// Three-day diagnosis API
+function getThreeDayDiagnosis() {
+  return request('/reports/diagnosis/three-days');
+}
+
 module.exports = {
   request,
   wechatLogin,
@@ -152,5 +157,6 @@ module.exports = {
   generateDailyReport,
   getSubscriptionStatus,
   createPaymentOrder,
-  aiChat
+  aiChat,
+  getThreeDayDiagnosis
 };
