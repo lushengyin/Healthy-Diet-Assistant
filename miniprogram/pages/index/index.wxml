@@ -77,6 +77,16 @@
     </view>
   </view>
 
+  <!-- Behavior-Triggered Paywall: 3-day consecutive recording -->
+  <view wx:if="{{showPaywall}}" class="card paywall-card">
+    <view class="paywall-icon-row">
+      <text class="paywall-fire">🔥</text>
+      <text class="paywall-title">已连续记录{{consecutiveDays}}天</text>
+    </view>
+    <text class="paywall-desc">3天诊断已生成，开通 Pro 查看饮食趋势分析</text>
+    <button class="btn-primary" bindtap="goSubscription" style="margin-top: 12rpx; padding: 14rpx 0; font-size: var(--font-sm);">查看 Pro 方案</button>
+  </view>
+
   <!-- Loading State -->
   <view wx:if="{{loading}}" class="loading-container">
     <text>AI 正在分析...</text>

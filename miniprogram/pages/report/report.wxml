@@ -123,6 +123,20 @@
     </button>
   </view>
 
+  <!-- Weekly Report Section -->
+  <view class="card weekly-report-section">
+    <text class="section-title">📋 周报</text>
+    <view wx:if="{{isFree}}" class="weekly-locked">
+      <text class="lock-icon">🔒</text>
+      <text class="lock-title">Pro 专享功能</text>
+      <text class="lock-desc">每周日生成全面周报，追踪一周饮食趋势</text>
+      <button class="btn-outline" bindtap="goSubscription" style="margin-top: 12rpx; padding: 12rpx 32rpx; font-size: var(--font-sm);">开通 Pro</button>
+    </view>
+    <view wx:else class="weekly-available">
+      <text class="weekly-hint">周报每周日自动生成，敬请期待</text>
+    </view>
+  </view>
+
   <!-- Pro Upgrade Prompt (always for free users) -->
   <view wx:if="{{isFree && report}}" class="card upgrade-card">
     <text class="upgrade-title">🔒 升级Pro解锁完整报告</text>

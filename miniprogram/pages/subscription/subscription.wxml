@@ -1,0 +1,86 @@
+<view class="container">
+  <!-- Current Plan Status -->
+  <view class="card status-card {{plan}}">
+    <text class="status-label">当前方案</text>
+    <text class="status-plan">
+      {{plan === 'pro' ? 'Pro 会员' : '免费版'}}
+    </text>
+    <text wx:if="{{plan === 'pro' && expiresAt}}" class="status-expires">
+      有效期至 {{expiresAt}}
+    </text>
+    <text wx:elif="{{plan === 'free'}}" class="status-desc">
+      每日3次饮食记录，1次AI对话
+    </text>
+  </view>
+
+  <!-- Plan Selection (only for free users) -->
+  <view wx:if="{{plan === 'free'}}" class="plan-selection">
+    <text class="section-title">选择方案</text>
+    <view class="plan-cards">
+      <view
+        wx:for="{{planCards}}"
+        wx:key="value"
+        class="plan-card {{selectedPlan === item.value ? 'selected' : ''}}"
+        data-plan="{{item.value}}"
+        bindtap="selectPlan"
+      >
+        <view wx:if="{{item.badge}}" class="plan-badge-save">{{item.badge}}</view>
+        <text class="plan-name">{{item.label}}</text>
+        <view class="plan-price-row">
+          <text class="plan-price">{{item.price}}</text>
+          <text class="plan-period">{{item.period}}</text>
+        </view>
+        <text wx:if="{{item.originalPrice}}" class="plan-original">{{item.originalPrice}}</text>
+        <view wx:if="{{selectedPlan === item.value}}" class="plan-check">✓</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Pro User Current Info -->
+  <view wx:if="{{plan === 'pro'}}" class="card pro-status-card">
+    <view class="pro-status-icon">💎</view>
+    <text class="pro-status-title">您已是Pro会员</text>
+    <text wx:if="{{quotas}}" class="pro-status-desc">
+      今日饮食记录 {{quotas.food_record.used || 0}} 次，AI对话 {{quotas.chat.used || 0}} 次
+    </text>
+  </view>
+
+  <!-- Feature Comparison -->
+  <view class="card">
+    <text class="section-title">功能对比</text>
+    <view class="comparison-table">
+      <view class="comparison-header">
+        <text class="comp-feature-h">功能</text>
+        <text class="comp-plan-h">免费版</text>
+        <text class="comp-plan-h pro-col">Pro</text>
+      </view>
+      <view wx:for="{{featureComparison}}" wx:key="feature" class="comparison-row">
+        <text class="comp-feature">{{item.feature}}</text>
+        <text class="comp-value free-col">{{item.free === '' && item.freeIcon ? item.freeIcon : item.free}}</text>
+        <text class="comp-value pro-col">{{item.pro}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Upgrade Button (free users) -->
+  <view wx:if="{{plan === 'free'}}" class="upgrade-section">
+    <text class="upgrade-hint" wx:if="{{payError}}">{{payError}}</text>
+    <button
+      class="btn-primary upgrade-btn"
+      bindtap="handleUpgrade"
+      disabled="{{paying}}"
+    >
+      {{paying ? '正在支付...' : '立即开通 ' + (selectedPlan === 'monthly' ? '¥19.9/月' : '¥99/年')}}
+    </button>
+    <text class="upgrade-note">开通即表示同意《会员服务协议》</text>
+  </view>
+
+  <!-- Success Animation Overlay -->
+  <view wx:if="{{paySuccess}}" class="success-overlay">
+    <view class="success-card">
+      <text class="success-icon">🎉</text>
+      <text class="success-title">开通成功！</text>
+      <text class="success-sub">Pro会员已激活，立即享受完整功能</text>
+    </view>
+  </view>
+</view>

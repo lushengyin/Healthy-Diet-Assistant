@@ -5,7 +5,8 @@
     "pages/records/records",
     "pages/report/report",
     "pages/profile/profile",
-    "pages/record-detail/record-detail"
+    "pages/record-detail/record-detail",
+    "pages/subscription/subscription"
   ],
   "window": {
     "backgroundTextStyle": "light",

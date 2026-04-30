@@ -1,0 +1,288 @@
+/* Container */
+.container {
+  padding-bottom: 40rpx;
+}
+
+/* Status Card */
+.status-card {
+  text-align: center;
+  margin-top: 24rpx;
+}
+
+.status-card.free {
+  background: #f9f9f9;
+}
+
+.status-card.pro {
+  background: linear-gradient(135deg, #FFF8E1, #FFE082);
+}
+
+.status-label {
+  font-size: var(--font-xs);
+  color: var(--color-text-hint);
+  display: block;
+}
+
+.status-plan {
+  font-size: var(--font-xl);
+  font-weight: 700;
+  color: var(--color-text);
+  display: block;
+  margin: 8rpx 0;
+}
+
+.status-card.pro .status-plan {
+  color: #F57C00;
+}
+
+.status-expires {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  display: block;
+}
+
+.status-desc {
+  font-size: var(--font-sm);
+  color: var(--color-text-hint);
+}
+
+/* Plan Selection */
+.plan-selection {
+  padding: 24rpx 24rpx 0;
+}
+
+.plan-cards {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 16rpx;
+}
+
+.plan-card {
+  flex: 1;
+  background: var(--color-card);
+  border-radius: var(--radius-md);
+  padding: 24rpx 16rpx;
+  text-align: center;
+  position: relative;
+  border: 3rpx solid transparent;
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.2s;
+}
+
+.plan-card.selected {
+  border-color: var(--color-primary);
+}
+
+.plan-badge-save {
+  position: absolute;
+  top: -8rpx;
+  right: -8rpx;
+  background: var(--color-danger);
+  color: #fff;
+  font-size: 18rpx;
+  padding: 4rpx 10rpx;
+  border-radius: 10rpx;
+}
+
+.plan-name {
+  font-size: var(--font-sm);
+  color: var(--color-text);
+  font-weight: 500;
+  display: block;
+  margin-bottom: 12rpx;
+}
+
+.plan-price-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+}
+
+.plan-price {
+  font-size: 44rpx;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.plan-period {
+  font-size: var(--font-sm);
+  color: var(--color-text-hint);
+}
+
+.plan-original {
+  font-size: var(--font-xs);
+  color: var(--color-text-hint);
+  text-decoration: line-through;
+  display: block;
+  margin-top: 4rpx;
+}
+
+.plan-check {
+  position: absolute;
+  top: 8rpx;
+  left: 8rpx;
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Pro Status */
+.pro-status-card {
+  text-align: center;
+  margin-top: 24rpx;
+}
+
+.pro-status-icon {
+  font-size: 64rpx;
+  margin-bottom: 12rpx;
+}
+
+.pro-status-title {
+  font-size: var(--font-lg);
+  font-weight: 600;
+  color: var(--color-text);
+  display: block;
+}
+
+.pro-status-desc {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  display: block;
+  margin-top: 8rpx;
+}
+
+/* Feature Comparison */
+.comparison-table {
+  margin-top: 16rpx;
+}
+
+.comparison-header {
+  display: flex;
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid var(--color-border);
+}
+
+.comp-feature-h {
+  flex: 2;
+  font-size: var(--font-sm);
+  color: var(--color-text-hint);
+  font-weight: 600;
+}
+
+.comp-plan-h {
+  flex: 1;
+  text-align: center;
+  font-size: var(--font-sm);
+  color: var(--color-text-hint);
+  font-weight: 600;
+}
+
+.comp-plan-h.pro-col {
+  color: var(--color-primary);
+}
+
+.comparison-row {
+  display: flex;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid var(--color-border);
+}
+
+.comparison-row:last-child {
+  border-bottom: none;
+}
+
+.comp-feature {
+  flex: 2;
+  font-size: var(--font-sm);
+  color: var(--color-text);
+}
+
+.comp-value {
+  flex: 1;
+  text-align: center;
+  font-size: var(--font-sm);
+  color: var(--color-text-hint);
+}
+
+.comp-value.pro-col {
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.comp-value.free-col {
+  color: var(--color-text-hint);
+}
+
+/* Upgrade Section */
+.upgrade-section {
+  padding: 40rpx 24rpx;
+  text-align: center;
+}
+
+.upgrade-hint {
+  display: block;
+  font-size: var(--font-sm);
+  color: var(--color-danger);
+  margin-bottom: 16rpx;
+}
+
+.upgrade-btn {
+  width: 100%;
+  padding: 24rpx 0;
+  font-size: var(--font-md);
+}
+
+.upgrade-note {
+  display: block;
+  font-size: var(--font-xs);
+  color: var(--color-text-hint);
+  margin-top: 16rpx;
+}
+
+/* Success Overlay */
+.success-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.success-card {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  padding: 60rpx 48rpx;
+  text-align: center;
+  width: 500rpx;
+}
+
+.success-icon {
+  font-size: 80rpx;
+  display: block;
+  margin-bottom: 16rpx;
+}
+
+.success-title {
+  font-size: var(--font-xl);
+  font-weight: 700;
+  color: var(--color-text);
+  display: block;
+  margin-bottom: 12rpx;
+}
+
+.success-sub {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  display: block;
+}

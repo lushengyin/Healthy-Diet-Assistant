@@ -121,6 +121,6 @@ Page({
   },
 
   goSubscription() {
-    wx.navigateTo({ url: '/pages/profile/profile' });
+    wx.navigateTo({ url: '/pages/subscription/subscription' });
   }
 });

@@ -206,3 +206,47 @@
   font-size: var(--font-sm);
   color: var(--color-text-secondary);
 }
+
+/* Weekly Report Section */
+.weekly-report-section {
+  margin-top: 16rpx;
+}
+
+.weekly-locked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24rpx 0;
+  background: #f9f9f9;
+  border-radius: var(--radius-sm);
+  margin-top: 16rpx;
+}
+
+.lock-icon {
+  font-size: 48rpx;
+  margin-bottom: 8rpx;
+}
+
+.lock-title {
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 4rpx;
+}
+
+.lock-desc {
+  font-size: var(--font-sm);
+  color: var(--color-text-hint);
+  text-align: center;
+  padding: 0 32rpx;
+}
+
+.weekly-available {
+  padding: 24rpx 0;
+  text-align: center;
+}
+
+.weekly-hint {
+  font-size: var(--font-sm);
+  color: var(--color-text-hint);
+}

@@ -3,6 +3,43 @@ const api = require('../../utils/api');
 const auth = require('../../utils/auth');
 const config = require('../../utils/config');
 
+const RECORD_HISTORY_KEY = 'record_history_dates';
+
+function getConsecutiveDays() {
+  const dates = wx.getStorageSync(RECORD_HISTORY_KEY) || [];
+  if (dates.length === 0) return 0;
+
+  const sorted = dates.sort();
+  const today = new Date();
+  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+  // Check if today is recorded
+  if (sorted[sorted.length - 1] !== todayStr) return 0;
+
+  let consecutive = 1;
+  for (let i = sorted.length - 2; i >= 0; i--) {
+    const prev = new Date(sorted[i]);
+    const next = new Date(sorted[i + 1]);
+    const diff = (next - prev) / (1000 * 60 * 60 * 24);
+    if (diff === 1) {
+      consecutive++;
+    } else {
+      break;
+    }
+  }
+  return consecutive;
+}
+
+function trackRecordDay() {
+  const today = new Date();
+  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  const dates = wx.getStorageSync(RECORD_HISTORY_KEY) || [];
+  if (dates[dates.length - 1] !== todayStr) {
+    dates.push(todayStr);
+    wx.setStorageSync(RECORD_HISTORY_KEY, dates);
+  }
+}
+
 Page({
   data: {
     greeting: '',
@@ -26,7 +63,9 @@ Page({
     suggestion: '',
     loading: false,
     todayDate: '',
-    failedRecords: []
+    failedRecords: [],
+    consecutiveDays: 0,
+    showPaywall: false
   },
 
   onShow() {
@@ -94,8 +133,6 @@ Page({
 
     // Also try loading daily report for score/suggestions
     try {
-      const today = this.data.todayDate.replace(/[月日]/g, '-').replace(/ 星期./, '');
-      // Format as YYYY-MM-DD
       const now = new Date();
       const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       const report = await api.getDailyReport(dateStr);
@@ -108,6 +145,13 @@ Page({
     } catch (err) {
       // Report not generated yet — that's fine
     }
+
+    // Check consecutive recording days for paywall trigger
+    const consecutive = getConsecutiveDays();
+    this.setData({
+      consecutiveDays: consecutive,
+      showPaywall: consecutive >= 3
+    });
   },
 
   processRecords(data) {
@@ -186,6 +230,9 @@ Page({
         duration: 1500
       });
 
+      // Track this day for consecutive recording paywall
+      trackRecordDay();
+
       // Reload today's data to show updated cards
       await this.loadTodayData();
     } catch (err) {
@@ -205,5 +252,9 @@ Page({
     wx.switchTab({ url: '/pages/records/records' });
     // Store filter in global data for records page
     app.globalData.mealFilter = mealType;
+  },
+
+  goSubscription() {
+    wx.navigateTo({ url: '/pages/subscription/subscription' });
   }
 });

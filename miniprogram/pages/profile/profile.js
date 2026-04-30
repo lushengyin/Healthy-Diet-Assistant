@@ -54,8 +54,7 @@ Page({
   },
 
   goSubscription() {
-    // Will be fully implemented in US-011
-    wx.showToast({ title: '会员中心即将上线', icon: 'none' });
+    wx.navigateTo({ url: '/pages/subscription/subscription' });
   },
 
   goAbout() {
