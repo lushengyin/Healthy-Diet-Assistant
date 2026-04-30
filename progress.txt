@@ -2,7 +2,7 @@
 - Use `pydantic-settings` with `SettingsConfigDict(env_file=".env")` for all configuration
 - Use `async_session_factory` pattern for SQLAlchemy 2.0 async sessions
 - Use `Annotated[Type, Depends(...)]` for FastAPI dependency injection shortcuts
-- Use `lifespan` context manager for app startup/shutdown (e.g., Redis connection cleanup)
+- Use `lifespan` context manager for app startup/shutdown (e.g., Redis connection cleanup, scheduler init/shutdown)
 - Set `mypy strict=true` but `ignore_missing_imports=true` to avoid third-party type noise
 - Use `include = ["app", "app.*"]` in pyproject.toml for setuptools package discovery
 - Use `__all__` in modules that export symbols to satisfy mypy strict mode's `explicit-reexport` check
@@ -10,6 +10,10 @@
 - JSONB columns in models should use `Mapped[Any]` type to avoid invariance issues with `dict[str, object]` vs `dict[str, Any]`
 - When patching module-level service instances in tests, use `patch("full.path.to.module.instance.method")`
 - All new model classes must be registered in `app/models/__init__.py`
+- Use `MagicMock()` (NOT `AsyncMock()`) for SQLAlchemy `Result` mock objects in tests — `result.scalar_one_or_none()` is a sync method and `AsyncMock` wraps everything in coroutines
+- When adding new LLM scenes, register the system prompt in `LLMProvider._build_messages` scenes dict
+- Redis lock pattern: `lock:resource:{user_id}:{date}` with `set(key, "1", nx=True, ex=300)` for 5-min TTL
+- APScheduler uses `AsyncIOScheduler` with `asyncio` for FastAPI integration; init in lifespan startup, shutdown in lifespan teardown
 
 ## 2026-05-01 - US-001
 - What was implemented: Initialized FastAPI backend project with full directory structure (api, core, db, models, schemas, services, ai, tasks), PostgreSQL async connection via SQLAlchemy 2.0, Redis connection via hiredis, Alembic with initial empty migration, Docker Compose with app/db/redis services, pydantic-settings for env vars, health check endpoint GET /api/v1/health
@@ -45,4 +49,18 @@
   - AI parsing gracefully degrades: not configured → skipped; network error → fallback; validation failure → retry once → fallback
   - FoodRecordResponse now has explicit `feedback: FoodRecordFeedback | None` field extracted from `nutrition.feedback` JSONB
   - Test mock return values must match the exact keys expected by the code under test (ai_success, ai_log, etc.)
+---
+
+## 2026-05-01 - US-005
+- What was implemented: Daily report backend with scheduled generation — DailyReport model + UniqueConstraint(user_id, report_date), Alembic migration, DailyReportService with AI prompt (build_daily_report_prompt), LLM integration with retry + AiCallLog logging, DailyReportLock for Redis-based duplicate prevention, POST /api/v1/reports/daily/generate and GET /api/v1/reports/daily endpoints, APScheduler cron job at 21:00 daily for active users.
+- Files changed: app/models/daily_report.py (new), app/models/__init__.py (register DailyReport), app/schemas/daily_report.py (new), app/services/daily_report.py (new), app/api/v1/daily_reports.py (new), app/api/v1/router.py (register daily_reports_router), app/ai/llm_provider.py (add daily_report scene), app/tasks/scheduler.py (new), app/main.py (init/shutdown scheduler in lifespan), alembic/versions/6e7f8g9h0a1b_add_daily_reports.py (new), tests/test_daily_reports.py (new), pyproject.toml (add apscheduler>=3.10.0)
+- **Learnings for future iterations:**
+  - Use `MagicMock()` (NOT `AsyncMock()`) for SQLAlchemy `Result` mock objects in tests — `result.scalar_one_or_none()` is sync, and `AsyncMock` wraps everything in coroutines
+  - The `LLMProvider._build_messages` method defaults to "food_parser" scene for unknown scenes; new scenes need explicit registration in the `scenes` dict
+  - `APScheduler` runs in-process with FastAPI, initialized in lifespan startup; use `AsyncIOScheduler` for async jobs
+  - Redis locks use `set(key, "1", nx=True, ex=300)` for 5-min TTL to prevent stale locks
+  - The `generate_report` service method handles both new creation and upsert (checks existing report before insert)
+  - `AiCallLog` logging happens inside the service method before storing results
+  - Variable shadowing across outer/inner scopes (e.g., `result` reassigned from `Result` to `dict`) causes mypy type errors
+  - `report_date` uses Python `date` type, not SQLAlchemy `Date` — SQLAlchemy auto-maps Python types
 ---
