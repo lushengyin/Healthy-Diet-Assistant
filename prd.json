@@ -18,8 +18,8 @@
         "Typecheck passes"
       ],
       "priority": 1,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Initial backend scaffolding completed — FastAPI app, SQLAlchemy 2.0 async, Redis, Alembic, Docker Compose, health check, typecheck passes."
     },
     {
       "id": "US-002",

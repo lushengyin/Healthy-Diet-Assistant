@@ -1,0 +1,17 @@
+## Codebase Patterns
+- Use `pydantic-settings` with `SettingsConfigDict(env_file=".env")` for all configuration
+- Use `async_session_factory` pattern for SQLAlchemy 2.0 async sessions
+- Use `Annotated[Type, Depends(...)]` for FastAPI dependency injection shortcuts
+- Use `lifespan` context manager for app startup/shutdown (e.g., Redis connection cleanup)
+- Set `mypy strict=true` but `ignore_missing_imports=true` to avoid third-party type noise
+- Use `include = ["app", "app.*"]` in pyproject.toml for setuptools package discovery
+
+## 2026-05-01 - US-001
+- What was implemented: Initialized FastAPI backend project with full directory structure (api, core, db, models, schemas, services, ai, tasks), PostgreSQL async connection via SQLAlchemy 2.0, Redis connection via hiredis, Alembic with initial empty migration, Docker Compose with app/db/redis services, pydantic-settings for env vars, health check endpoint GET /api/v1/health
+- Files changed: pyproject.toml, app/main.py, app/core/config.py, app/core/deps.py, app/db/base.py, app/db/session.py, app/db/redis.py, app/api/router.py, app/api/v1/__init__.py, app/api/v1/router.py, app/api/v1/health.py, alembic.ini, alembic/env.py, alembic/script.py.mako, alembic/versions/193eba6d28ce_initial.py, docker-compose.yml, Dockerfile, .env.example, .gitignore, plus all `__init__.py` files for package directories
+- **Learnings for future iterations:**
+  - Setuptools package auto-discovery fails without explicit `[tool.setuptools.packages.find]` config
+  - Alembic `--autogenerate` requires a running Postgres; use plain `revision` for empty initial migration
+  - mypy strict mode requires return type annotations on all functions
+  - Python 3.11 is the minimum version used in this project
+---
