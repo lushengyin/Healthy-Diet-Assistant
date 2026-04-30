@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import select, func as sa_func
 
 from app.ai.food_parser import FoodParserService
-from app.core.deps import CurrentUser, DBSession
+from app.core.deps import CurrentSubscription, CurrentUser, DBSession
 from app.models.ai_call_log import AiCallLog
 from app.models.food_record import FoodRecord
 from app.schemas.food_record import (
@@ -16,6 +16,7 @@ from app.schemas.food_record import (
     FoodRecordsByMealType,
     FoodRecordUpdate,
 )
+from app.services.subscription import SubscriptionService
 
 router = APIRouter(prefix="/food-records", tags=["food-records"])
 
@@ -57,8 +58,19 @@ def _record_to_response(record: FoodRecord) -> FoodRecordResponse:
 async def create_food_record(
     body: FoodRecordCreate,
     current_user: CurrentUser,
+    current_subscription: CurrentSubscription,
     db: DBSession,
 ) -> FoodRecordResponse:
+    # Enforce quota for free users
+    allowed, used, limit, remaining = await SubscriptionService.check_and_increment(
+        str(current_user.id), "food_record", current_subscription.plan
+    )
+    if not allowed:
+        raise HTTPException(
+            status_code=429,
+            detail=f"Daily food record limit reached ({used}/{limit}). Upgrade to Pro for unlimited records.",
+        )
+
     record = FoodRecord(
         user_id=current_user.id,
         meal_type=body.meal_type,
@@ -138,6 +150,7 @@ async def get_today_records(
 @router.get("", response_model=FoodRecordListResponse)
 async def list_food_records(
     current_user: CurrentUser,
+    current_subscription: CurrentSubscription,
     db: DBSession,
     start_date: date | None = Query(None, description="Start date (inclusive)"),
     end_date: date | None = Query(None, description="End date (inclusive)"),
@@ -145,6 +158,17 @@ async def list_food_records(
     page_size: int = Query(20, ge=1, le=100),
 ) -> FoodRecordListResponse:
     conditions = [FoodRecord.user_id == current_user.id]
+
+    # Enforce history window for free users
+    min_start = SubscriptionService.get_history_start_date(current_subscription.plan)
+    if min_start:
+        if start_date and start_date < min_start:
+            raise HTTPException(
+                status_code=429,
+                detail="Free tier only supports the last 3 days of history. Upgrade to Pro for unlimited history.",
+            )
+        if not start_date:
+            start_date = min_start
 
     if start_date:
         conditions.append(

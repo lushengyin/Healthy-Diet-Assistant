@@ -45,7 +45,7 @@ async def test_wechat_login_new_user(
     data = resp.json()
     assert "access_token" in data
     assert data["token_type"] == "bearer"
-    mock_db_session.add.assert_called_once()
+    mock_db_session.add.assert_called()  # Called for user + subscription
     mock_db_session.flush.assert_called()
 
 

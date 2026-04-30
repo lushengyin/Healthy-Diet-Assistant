@@ -9,9 +9,10 @@ from httpx import AsyncClient
 
 from app.ai.food_parser import FoodParserService, build_food_parser_prompt
 from app.ai.llm_provider import LLMProvider
-from app.core.deps import get_current_user, get_db
+from app.core.deps import get_current_subscription, get_current_user, get_db
 from app.main import app
 from app.models.food_record import FoodRecord
+from app.models.subscription import Subscription
 from app.models.user import User
 from app.schemas.ai_response import FoodParserOutput
 
@@ -200,8 +201,22 @@ def override_deps_custom(
     async def override_get_current_user() -> User:
         return test_user
 
+    async def override_get_current_subscription() -> Subscription:
+        now = datetime.now(timezone.utc)
+        return Subscription(
+            id=uuid.uuid4(),
+            user_id=test_user.id,
+            plan="free",
+            status="active",
+            started_at=now,
+            expires_at=None,
+            created_at=now,
+            updated_at=now,
+        )
+
     app.dependency_overrides[get_db] = override_get_db
     app.dependency_overrides[get_current_user] = override_get_current_user
+    app.dependency_overrides[get_current_subscription] = override_get_current_subscription
     yield
     app.dependency_overrides.clear()
 

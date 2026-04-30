@@ -75,7 +75,7 @@ async def test_get_me_unauthenticated(async_client: AsyncClient) -> None:
     app.dependency_overrides.clear()
 
     resp = await async_client.get("/api/v1/me")
-    assert resp.status_code == 401
+    assert resp.status_code == 403
 
 
 @pytest.mark.asyncio

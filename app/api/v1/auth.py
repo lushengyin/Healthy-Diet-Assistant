@@ -7,6 +7,7 @@ from app.core.deps import DBSession
 from app.core.security import create_access_token
 from app.models.user import User
 from app.schemas.user import TokenResponse, WeChatLoginRequest
+from app.services.subscription import SubscriptionService
 from app.services.wechat import exchange_code_for_openid
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -35,6 +36,8 @@ async def wechat_login(body: WeChatLoginRequest, db: DBSession) -> TokenResponse
         )
         db.add(user)
         await db.flush()
+        # Assign free subscription to new user
+        await SubscriptionService.ensure_free_subscription(db, str(user.id))
 
     token = create_access_token(str(user.id))
     return TokenResponse(access_token=token)

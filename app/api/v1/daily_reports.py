@@ -4,7 +4,7 @@ from datetime import date
 from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import select
 
-from app.core.deps import CurrentUser, DBSession
+from app.core.deps import CurrentSubscription, CurrentUser, DBSession
 from app.db.redis import get_redis
 from app.models.daily_report import DailyReport
 from app.schemas.daily_report import DailyReportGenerateResponse, DailyReportResponse
@@ -17,7 +17,18 @@ router = APIRouter(prefix="/reports/daily", tags=["daily-report"])
 daily_report_service = DailyReportService()
 
 
-def _report_to_response(report: DailyReport) -> DailyReportResponse:
+def _gate_report_for_plan(
+    report: DailyReport, plan: str
+) -> DailyReportResponse:
+    highlights = report.highlights
+    concerns = report.concerns
+    suggestions = report.suggestions
+
+    if plan != "pro":
+        highlights = []
+        concerns = []
+        suggestions = []
+
     return DailyReportResponse(
         id=report.id,
         user_id=report.user_id,
@@ -25,9 +36,9 @@ def _report_to_response(report: DailyReport) -> DailyReportResponse:
         score=report.score,
         summary=report.summary,
         nutrition=report.nutrition,
-        highlights=report.highlights,
-        concerns=report.concerns,
-        suggestions=report.suggestions,
+        highlights=highlights,
+        concerns=concerns,
+        suggestions=suggestions,
         created_at=report.created_at,
         updated_at=report.updated_at,
     )
@@ -36,6 +47,7 @@ def _report_to_response(report: DailyReport) -> DailyReportResponse:
 @router.post("/generate", response_model=DailyReportGenerateResponse)
 async def generate_daily_report(
     current_user: CurrentUser,
+    current_subscription: CurrentSubscription,
     db: DBSession,
     target_date: date = Query(None, description="Target date (default: today)"),
 ) -> DailyReportGenerateResponse:
@@ -69,18 +81,20 @@ async def generate_daily_report(
         report = result["report"]
         await db.commit()
 
+        gated = _gate_report_for_plan(report, current_subscription.plan)
+
         return DailyReportGenerateResponse(
-            id=report.id,
-            user_id=report.user_id,
-            report_date=report.report_date,
-            score=report.score,
-            summary=report.summary,
-            nutrition=report.nutrition,
-            highlights=report.highlights,
-            concerns=report.concerns,
-            suggestions=report.suggestions,
-            created_at=report.created_at,
-            updated_at=report.updated_at,
+            id=gated.id,
+            user_id=gated.user_id,
+            report_date=gated.report_date,
+            score=gated.score,
+            summary=gated.summary,
+            nutrition=gated.nutrition,
+            highlights=gated.highlights,
+            concerns=gated.concerns,
+            suggestions=gated.suggestions,
+            created_at=gated.created_at,
+            updated_at=gated.updated_at,
         )
     finally:
         await lock.release(str(current_user.id), report_date)
@@ -89,6 +103,7 @@ async def generate_daily_report(
 @router.get("", response_model=DailyReportResponse | None)
 async def get_daily_report(
     current_user: CurrentUser,
+    current_subscription: CurrentSubscription,
     db: DBSession,
     target_date: date = Query(..., alias="date", description="Report date (YYYY-MM-DD)"),
 ) -> DailyReportResponse | None:
@@ -103,4 +118,4 @@ async def get_daily_report(
     if report is None:
         return None
 
-    return _report_to_response(report)
+    return _gate_report_for_plan(report, current_subscription.plan)

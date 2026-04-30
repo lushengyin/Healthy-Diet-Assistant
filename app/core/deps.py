@@ -10,9 +10,18 @@ from sqlalchemy.orm import joinedload
 
 from app.core.security import decode_access_token
 from app.db.session import get_db
+from app.models.subscription import Subscription
 from app.models.user import User
+from app.services.subscription import SubscriptionService
 
-__all__ = ["DBSession", "CurrentUser", "get_current_user", "get_db"]
+__all__ = [
+    "CurrentSubscription",
+    "CurrentUser",
+    "DBSession",
+    "get_current_subscription",
+    "get_current_user",
+    "get_db",
+]
 
 DBSession = Annotated[AsyncSession, Depends(get_db)]
 
@@ -47,3 +56,13 @@ async def get_current_user(
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+async def get_current_subscription(
+    current_user: CurrentUser,
+    db: DBSession,
+) -> Subscription:
+    return await SubscriptionService.ensure_free_subscription(db, str(current_user.id))
+
+
+CurrentSubscription = Annotated[Subscription, Depends(get_current_subscription)]
