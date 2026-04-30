@@ -4,6 +4,7 @@ from app.models.food_record import FoodRecord
 from app.models.payment_order import PaymentOrder
 from app.models.subscription import Subscription
 from app.models.user import User, UserProfile
+from app.models.weekly_report import WeeklyReport
 
 __all__ = [
     "AiCallLog",
@@ -13,4 +14,5 @@ __all__ = [
     "Subscription",
     "User",
     "UserProfile",
+    "WeeklyReport",
 ]

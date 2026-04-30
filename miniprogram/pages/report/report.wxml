@@ -133,7 +133,8 @@
       <button class="btn-outline" bindtap="goSubscription" style="margin-top: 12rpx; padding: 12rpx 32rpx; font-size: var(--font-sm);">开通 Pro</button>
     </view>
     <view wx:else class="weekly-available">
-      <text class="weekly-hint">周报每周日自动生成，敬请期待</text>
+      <text class="weekly-hint">周报每周日自动生成</text>
+      <button class="btn-outline" bindtap="goWeeklyReport" style="margin-top: 12rpx; padding: 12rpx 32rpx; font-size: 26rpx;">查看周报</button>
     </view>
   </view>
 

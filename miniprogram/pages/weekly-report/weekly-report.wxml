@@ -1,0 +1,159 @@
+<view class="container">
+  <!-- Loading State -->
+  <view wx:if="{{loading}}" class="loading-container">
+    <text class="loading-icon">⏳</text>
+    <text class="loading-text">加载周报中...</text>
+  </view>
+
+  <!-- Error State -->
+  <view wx:elif="{{errorMessage}}" class="error-state">
+    <text class="error-icon">⚠️</text>
+    <text class="error-text">{{errorMessage}}</text>
+    <button class="btn-retry" bindtap="loadReport">重试</button>
+  </view>
+
+  <!-- No Report / Empty State -->
+  <view wx:elif="{{!hasData && !report}}" class="empty-state">
+    <text class="empty-icon">📋</text>
+    <text class="empty-title">本周周报还未生成</text>
+    <text class="empty-desc">每周日晚8点自动生成周报，追踪一周饮食趋势</text>
+    <view class="empty-tip">
+      <text>💡 坚持每天记录饮食，周末就能看到完整的饮食分析</text>
+    </view>
+
+    <!-- Generate Button (Pro only) -->
+    <view wx:if="{{!isFree}}" class="generate-section">
+      <button class="btn-primary" bindtap="generateReport" disabled="{{generating}}">
+        {{generating ? 'AI 正在分析...' : '立即生成周报'}}
+      </button>
+    </view>
+
+    <!-- Free User CTA -->
+    <view wx:else class="card upgrade-card">
+      <text class="lock-icon">🔒</text>
+      <text class="upgrade-title">Pro 专享功能</text>
+      <text class="upgrade-desc">每周日生成全面周报，追踪一周饮食趋势</text>
+      <button class="btn-primary" bindtap="goSubscription">开通 Pro</button>
+    </view>
+  </view>
+
+  <!-- Report Content -->
+  <view wx:else>
+    <!-- Period Header -->
+    <view class="card period-header">
+      <text class="period-label">报告周期</text>
+      <text class="period-range">{{report.week_start}} ~ {{report.week_end}}</text>
+    </view>
+
+    <!-- Weekly Score -->
+    <view wx:if="{{report.content && report.content.weekly_score}}" class="card score-card">
+      <view class="score-ring" style="background: conic-gradient(#4CAF50 {{report.content.weekly_score * 3.6}}deg, #eee {{report.content.weekly_score * 3.6}}deg)">
+        <view class="score-ring-inner">
+          <text class="score-value">{{report.content.weekly_score}}</text>
+          <text class="score-label">周评分</text>
+        </view>
+      </view>
+      <view wx:if="{{report.content.weekly_score_change && report.content.weekly_score_change !== 0}}" class="score-change">
+        <text wx:if="{{report.content.weekly_score_change > 0}}" class="score-change-up">↑ +{{report.content.weekly_score_change}}</text>
+        <text wx:elif="{{report.content.weekly_score_change < 0}}" class="score-change-down">↓ {{report.content.weekly_score_change}}</text>
+        <text class="score-change-vs">较上周</text>
+      </view>
+    </view>
+
+    <!-- Trends Section (Pro only: empty for free users) -->
+    <view wx:if="{{report.content.trends && report.content.trends.length > 0}}" class="card">
+      <text class="section-title">📈 营养趋势</text>
+      <view wx:for="{{report.content.trends}}" wx:key="metric" class="trend-item">
+        <view class="trend-header">
+          <text class="trend-metric">{{item.metric}}</text>
+          <view class="trend-direction {{item.direction === 'up' ? 'dir-up' : (item.direction === 'down' ? 'dir-down' : 'dir-stable')}}">
+            <text>{{item.direction === 'up' ? '↑' : (item.direction === 'down' ? '↓' : '→')}}</text>
+          </view>
+        </view>
+        <view class="trend-compare">
+          <text class="trend-current">本周: {{item.current}}</text>
+          <text class="trend-last-week">上周: {{item.last_week}}</text>
+        </view>
+        <text class="trend-assessment">{{item.assessment}}</text>
+      </view>
+    </view>
+
+    <!-- Good Habits (Highlights) -->
+    <view wx:if="{{report.content.good_habits && report.content.good_habits.length > 0}}" class="card">
+      <text class="section-title">✨ 好习惯</text>
+      <view wx:for="{{report.content.good_habits}}" wx:key="habit" class="habit-item good-habit">
+        <text class="habit-name">{{item.habit}}</text>
+        <text class="habit-detail">{{item.detail}}</text>
+        <text class="habit-encourage">{{item.encourage}}</text>
+      </view>
+    </view>
+
+    <!-- Bad Habits (Concerns) -->
+    <view wx:if="{{report.content.bad_habits && report.content.bad_habits.length > 0}}" class="card">
+      <text class="section-title">⚠️ 需要改善</text>
+      <view wx:for="{{report.content.bad_habits}}" wx:key="habit" class="habit-item bad-habit">
+        <text class="habit-name">{{item.habit}}</text>
+        <text class="habit-detail">{{item.detail}}</text>
+        <view class="habit-suggestion">
+          <text class="suggestion-icon">💡</text>
+          <text>{{item.suggestion}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- Core Insight -->
+    <view wx:if="{{report.content.core_insight}}" class="card insight-card">
+      <text class="section-title">💡 核心洞察</text>
+      <text class="insight-text">{{report.content.core_insight}}</text>
+    </view>
+
+    <!-- Next Week Suggestions -->
+    <view wx:if="{{report.content.next_week_suggestions && report.content.next_week_suggestions.length > 0}}" class="card">
+      <text class="section-title">🎯 下周建议</text>
+      <view wx:for="{{report.content.next_week_suggestions}}" wx:key="*this" class="suggestion-item">
+        <text class="suggestion-num">{{index + 1}}</text>
+        <text class="suggestion-text">{{item}}</text>
+      </view>
+    </view>
+
+    <!-- Recommended Recipes -->
+    <view wx:if="{{report.content.recommended_recipes && report.content.recommended_recipes.length > 0}}" class="card">
+      <text class="section-title">🍳 推荐食谱</text>
+      <view wx:for="{{report.content.recommended_recipes}}" wx:key="name" class="recipe-item">
+        <view class="recipe-header">
+          <text class="recipe-name">{{item.name}}</text>
+          <text class="recipe-meal-type">{{item.meal_type || '任意'}}</text>
+        </view>
+        <text class="recipe-reason">{{item.reason}}</text>
+      </view>
+    </view>
+
+    <!-- Free User Upgrade CTA -->
+    <view wx:if="{{isFree && upgradePrompt}}" class="card upgrade-card">
+      <text class="lock-icon">🔒</text>
+      <text class="upgrade-title">以上为免费预览</text>
+      <text class="upgrade-desc">{{report.upgrade_prompt || '开通 Pro 解锁完整周报，查看饮食趋势分析和改善建议'}}</text>
+      <button class="btn-primary" bindtap="goSubscription">开通 Pro 解锁完整报告</button>
+    </view>
+
+    <!-- Regenerate (Pro only) -->
+    <view wx:if="{{!isFree}}" class="generate-section">
+      <button class="btn-outline" bindtap="generateReport" disabled="{{generating}}">
+        {{generating ? '生成中...' : '重新生成周报'}}
+      </button>
+    </view>
+
+    <!-- Related: 3-Day Diagnosis -->
+    <view class="card related-card">
+      <text class="section-title">📊 相关报告</text>
+      <view class="related-item" bindtap="goThreeDayReport">
+        <text class="related-icon">📈</text>
+        <view class="related-info">
+          <text class="related-title">3日趋势诊断</text>
+          <text class="related-desc">查看近3天饮食趋势分析</text>
+        </view>
+        <text class="related-arrow">→</text>
+      </view>
+    </view>
+  </view>
+</view>

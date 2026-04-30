@@ -142,6 +142,21 @@ function getThreeDayDiagnosis() {
   return request('/reports/diagnosis/three-days');
 }
 
+// Weekly report APIs
+function getWeeklyReport(weekStart) {
+  return request(`/reports/weekly?week_start=${weekStart}`);
+}
+
+function getCurrentWeeklyReport() {
+  return request('/reports/weekly/current');
+}
+
+function generateWeeklyReport() {
+  return request('/reports/weekly/generate', {
+    method: 'POST'
+  });
+}
+
 module.exports = {
   request,
   wechatLogin,
@@ -158,5 +173,8 @@ module.exports = {
   getSubscriptionStatus,
   createPaymentOrder,
   aiChat,
-  getThreeDayDiagnosis
+  getThreeDayDiagnosis,
+  getWeeklyReport,
+  getCurrentWeeklyReport,
+  generateWeeklyReport
 };

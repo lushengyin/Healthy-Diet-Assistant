@@ -122,5 +122,9 @@ Page({
 
   goSubscription() {
     wx.navigateTo({ url: '/pages/subscription/subscription' });
+  },
+
+  goWeeklyReport() {
+    wx.navigateTo({ url: '/pages/weekly-report/weekly-report' });
   }
 });

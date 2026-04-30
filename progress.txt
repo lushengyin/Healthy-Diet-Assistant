@@ -183,3 +183,19 @@
   - The `three_day_score` field in JSON response is `int | None` — handle null before rendering conic-gradient
 ---
 
+## 2026-05-01 - US-013
+- What was implemented: Weekly report backend and mini-program page — WeeklyReport model (id UUID PK, user_id FK, week_start, week_end, score, content JSONB, markdown TEXT, is_pro_only, timestamps, UNIQUE(user_id, week_start)), Alembic migration, WeeklyReportService with AI prompt (analyzes nutrition trends, habits, core insight, suggestions, recipes) + retry + AiCallLog logging, WeeklyReportLock (600s TTL — longer than daily reports since weekly generation is heavier), GET /api/v1/reports/weekly/current (current week) and GET /api/v1/reports/weekly?week_start=YYYY-MM-DD (specific week) with plan gating (free: weekly_score + first sentence of core_insight + upgrade CTA; Pro: full content with trends/good_habits/bad_habits/next_week_suggestions/recommended_recipes), POST /api/v1/reports/weekly/generate (Pro-only, returns 40301 for free users), APScheduler cron job Sundays 20:00 for Pro users (skips free users and already-generated), pages/weekly-report mini-program page (period header, score ring with weekly score change, trends with up/down/stable indicators, good habits with green left border, bad habits with orange left border + suggestions, core insight, next week suggestions numbered list, recommended recipes with reasons, free user upgrade CTA, empty/error/loading states, "3日趋势诊断" related report link), linked from report page weekly section (Pro: "查看周报" button, free: lock icon + upgrade CTA).
+- Files changed: app/models/weekly_report.py (new), app/schemas/weekly_report.py (new), app/services/weekly_report.py (new), app/api/v1/weekly_reports.py (new), alembic/versions/9h0i1j2k3a4b_add_weekly_reports.py (new), miniprogram/pages/weekly-report/weekly-report.{js,json,wxml,wxss} (new). Updated: app/models/__init__.py (register WeeklyReport), app/api/v1/router.py (register weekly_reports_router), app/ai/llm_provider.py (add weekly_report scene), app/tasks/scheduler.py (add weekly report job Sundays 20:00), miniprogram/utils/api.js (add getWeeklyReport/getCurrentWeeklyReport/generateWeeklyReport), miniprogram/app.json (register weekly-report page), miniprogram/pages/report/report.{js,wxml} (add goWeeklyReport navigation + "查看周报" button for Pro users).
+- **Learnings for future iterations:**
+  - Weekly report uses `is_pro_only = true` by default — all content gating is backend-enforced; the frontend always calls the same endpoint and the backend strips content for free users
+  - `40301` status code is used for Pro-only endpoints (generate weekly report) — distinct from `429` (quota exceeded) and `403` (auth)
+  - `_get_monday_of_week()` and `_get_sunday_of_week()` utility functions compute week boundaries — `target_date.weekday()` returns 0=Monday
+  - Weekly report generation uses longer lock TTL (600s) than daily reports (300s) since LLM analysis of 7 days of records takes longer
+  - The `_gate_weekly_report_for_plan` function strips all content except `weekly_score`, `weekly_score_change`, and first sentence of `core_insight` for free users — mirrors the diagnosis gating pattern
+  - Scheduler job for weekly reports only generates for Pro users (checks Subscription.plan == "pro") — skips free users entirely
+  - `WeeklyReportResponse` includes `has_data: bool` field to distinguish "no report exists" from "report with content" — doesn't use nullable response model like daily reports
+  - All new model classes must be registered in `app/models/__init__.py` (WeeklyReport added)
+  - New LLM scenes must be registered in `LLMProvider._build_messages` scenes dict (weekly_report added)
+  - Mini-program weekly-report page follows same structural pattern as three-day-report: loading → error → empty/no-data → gated content → upgrade CTA
+---
+

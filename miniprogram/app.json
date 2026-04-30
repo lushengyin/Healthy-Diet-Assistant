@@ -7,7 +7,8 @@
     "pages/profile/profile",
     "pages/record-detail/record-detail",
     "pages/subscription/subscription",
-    "pages/three-day-report/three-day-report"
+    "pages/three-day-report/three-day-report",
+    "pages/weekly-report/weekly-report"
   ],
   "window": {
     "backgroundTextStyle": "light",

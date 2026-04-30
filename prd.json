@@ -261,8 +261,8 @@
         "Verify in browser using dev-browser skill"
       ],
       "priority": 13,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Implemented WeeklyReport model + migration, WeeklyReportService with AI prompt + retry + AiCallLog logging, GET /api/v1/reports/weekly/current and GET /api/v1/reports/weekly?week_start= with plan gating (free: preview score + first sentence of core_insight; Pro: full report with trends/good_habits/bad_habits/next_week_suggestions/recommended_recipes), POST /api/v1/reports/weekly/generate (Pro-only, 40301), APScheduler cron job Sundays 20:00 for Pro users, pages/weekly-report mini-program page with score ring/trends/good habits/bad habits/core insight/next week suggestions/recommended recipes, linked from report page weekly section. mypy + ruff clean, 69 tests passing."
     },
     {
       "id": "US-014",
