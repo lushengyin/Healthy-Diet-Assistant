@@ -63,4 +63,21 @@
   - `AiCallLog` logging happens inside the service method before storing results
   - Variable shadowing across outer/inner scopes (e.g., `result` reassigned from `Result` to `dict`) causes mypy type errors
   - `report_date` uses Python `date` type, not SQLAlchemy `Date` — SQLAlchemy auto-maps Python types
+- When adding a new FastAPI dependency, override it in ALL existing test fixtures that use endpoints requiring it — use `app.dependency_overrides` in respective test files
+- Redis quota keys use format `quota:{resource}:{user_id}:{yyyyMMdd}` with auto-TTL to next midnight via `redis.expire()`
+- Subscription plan gating: use `_gate_report_for_plan()` pattern to strip Pro-only fields (highlights, concerns, suggestions) for free users
+- Quota service fails open (allows requests) when Redis is unavailable — users should never be blocked by infrastructure issues
+
+---
+
+## 2026-05-01 - US-006
+- What was implemented: Membership system with free tier quotas — Subscription model + Alembic migration, Redis-based daily quota tracking (food_record: 3/day, chat: 1/day), quota check_and_increment with auto-TTL to midnight, GET /api/v1/subscription/status endpoint with usage/limit/remaining per resource, food record creation now enforces quota (429 when exceeded), food record listing enforces 3-day history window for free users, daily report content gated by plan (highlights/concerns/suggestions stripped for free tier), default free subscription created on new user registration via WeChat login, CurrentSubscription FastAPI dependency in deps.py.
+- Files changed: app/models/subscription.py (new), app/schemas/subscription.py (new), app/services/subscription.py (new), app/api/v1/subscription.py (new), alembic/versions/7f8g9h0i1a2b_add_subscriptions.py (new), tests/test_subscription.py (new). Updated: app/models/__init__.py, app/core/deps.py, app/api/v1/router.py, app/api/v1/auth.py, app/api/v1/food_records.py, app/api/v1/daily_reports.py, tests/test_ai_food_parser.py, tests/test_auth.py, tests/test_daily_reports.py, tests/test_food_records.py, tests/test_users.py.
+- **Learnings for future iterations:**
+  - When adding a new FastAPI dependency (e.g., CurrentSubscription), must override it in ALL test fixtures that test endpoints using it — otherwise get_current_subscription tries real DB/Redis calls
+  - Redis quota keys use Python `date.today().strftime("%Y%m%d")` for the date suffix
+  - Quota TTL is computed as seconds until next midnight UTC, not a fixed 86400
+  - Subscription model relationship needs TYPE_CHECKING guard for User to avoid circular imports
+  - The `_gate_report_for_plan` pattern can be reused for other Pro-gated content (weekly reports, diagnosis)
+  - HTTPBearer returns 403 for missing credentials (not 401) — this was a pre-existing test bug exposed by adding the CurrentSubscription dependency
 ---

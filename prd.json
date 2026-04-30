@@ -120,8 +120,8 @@
         "Tests pass"
       ],
       "priority": 6,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Subscription model + migration, Redis quota tracking (food_record/chat), permission checking via check_and_increment, GET /api/v1/subscription/status with quotas, food record creation enforced with 429 on quota exceeded, history window enforced for free users (3 days), daily report content gated by plan (highlights/concerns/suggestions restricted for free), default free subscription on new user registration. 12 new tests (56 total passing). ruff + mypy clean."
     },
     {
       "id": "US-007",
