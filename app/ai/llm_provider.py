@@ -46,6 +46,10 @@ class LLMProvider:
                 "你是一个专业的营养分析师。根据用户最近一周的饮食记录，生成综合周报分析。"
                 "只返回JSON，不要添加markdown代码块标记，不要添加任何解释文字。"
             ),
+            "ai_chat": (
+                "你是小谷，一位温暖、专业的私人饮食教练。你用简洁实用的建议帮助用户改善饮食习惯。"
+                "你只返回JSON，不添加markdown代码块标记或任何额外解释文字。"
+            ),
         }
         system_prompt = scenes.get(scene, scenes["food_parser"])
         if retry:

@@ -1,0 +1,75 @@
+<view class="chat-container">
+  <!-- Chat Messages -->
+  <scroll-view
+    class="chat-messages"
+    scroll-y
+    scroll-into-view="{{scrollToView}}"
+    scroll-with-animation
+  >
+    <view
+      wx:for="{{messages}}"
+      wx:key="*this"
+      class="message-wrapper {{item.role === 'user' ? 'message-right' : 'message-left'}}"
+      id="msg-{{index}}"
+    >
+      <!-- AI Avatar -->
+      <view wx:if="{{item.role === 'ai'}}" class="avatar avatar-ai">小谷</view>
+
+      <!-- Message Bubble -->
+      <view class="bubble {{item.role === 'user' ? 'bubble-user' : 'bubble-ai'}} {{item.error ? 'bubble-error' : ''}}">
+        <!-- Loading state -->
+        <view wx:if="{{item.loading}}" class="loading-bubble">
+          <text class="loading-dot">●</text>
+          <text class="loading-dot">●</text>
+          <text class="loading-dot">●</text>
+          <text class="loading-text">小谷正在思考...</text>
+        </view>
+
+        <!-- Normal message -->
+        <text wx:else class="bubble-text">{{item.content}}</text>
+
+        <!-- Related to today indicator -->
+        <text wx:if="{{item.relatedToToday && !item.loading}}" class="related-tag">📅 关联今日饮食</text>
+      </view>
+
+      <!-- User Avatar -->
+      <view wx:if="{{item.role === 'user'}}" class="avatar avatar-user">我</view>
+    </view>
+
+    <!-- Bottom spacing -->
+    <view style="height: 20rpx;"></view>
+  </scroll-view>
+
+  <!-- Suggested Questions (only show when few messages) -->
+  <view wx:if="{{messages.length <= 2}}" class="suggested-section">
+    <text class="suggested-label">你可以这样问我：</text>
+    <view class="suggested-chips">
+      <view
+        wx:for="{{suggestedQuestions}}"
+        wx:key="*this"
+        class="chip"
+        data-question="{{item}}"
+        bindtap="tapSuggested"
+      >{{item}}</view>
+    </view>
+  </view>
+
+  <!-- Input Area -->
+  <view class="input-area">
+    <input
+      class="chat-input"
+      value="{{inputValue}}"
+      placeholder="输入饮食问题..."
+      bindinput="onInput"
+      bindconfirm="onConfirm"
+      disabled="{{sending}}"
+      confirm-type="send"
+      maxlength="500"
+    />
+    <button
+      class="send-btn {{inputValue ? 'send-btn-active' : ''}}"
+      bindtap="sendMessage"
+      disabled="{{sending || !inputValue}}"
+    >发送</button>
+  </view>
+</view>
