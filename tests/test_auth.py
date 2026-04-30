@@ -1,3 +1,4 @@
+from collections.abc import AsyncGenerator, Generator
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -9,14 +10,14 @@ from app.models.user import User
 
 
 @pytest.fixture
-def mock_db_session():
+def mock_db_session() -> AsyncMock:
     session = AsyncMock()
     return session
 
 
 @pytest.fixture
-def override_dependencies(mock_db_session: AsyncMock):
-    async def override_get_db():
+def override_dependencies(mock_db_session: AsyncMock) -> Generator[None, None, None]:
+    async def override_get_db() -> AsyncGenerator[AsyncMock, None]:
         yield mock_db_session
 
     app.dependency_overrides[get_db] = override_get_db
@@ -27,7 +28,7 @@ def override_dependencies(mock_db_session: AsyncMock):
 @pytest.mark.asyncio
 async def test_wechat_login_new_user(
     async_client: AsyncClient, mock_db_session: AsyncMock, override_dependencies: None
-):
+) -> None:
     mock_result = MagicMock()
     mock_result.scalar_one_or_none.return_value = None
     mock_db_session.execute.return_value = mock_result
@@ -54,7 +55,7 @@ async def test_wechat_login_existing_user(
     mock_db_session: AsyncMock,
     test_user: User,
     override_dependencies: None,
-):
+) -> None:
     mock_result = MagicMock()
     mock_result.scalar_one_or_none.return_value = test_user
     mock_db_session.execute.return_value = mock_result
@@ -76,7 +77,7 @@ async def test_wechat_login_existing_user(
 @pytest.mark.asyncio
 async def test_wechat_login_invalid_code(
     async_client: AsyncClient, mock_db_session: AsyncMock, override_dependencies: None
-):
+) -> None:
     with patch(
         "app.api.v1.auth.exchange_code_for_openid",
         side_effect=ValueError("invalid code"),
@@ -92,7 +93,7 @@ async def test_wechat_login_invalid_code(
 @pytest.mark.asyncio
 async def test_wechat_login_api_unavailable(
     async_client: AsyncClient, mock_db_session: AsyncMock, override_dependencies: None
-):
+) -> None:
     with patch(
         "app.api.v1.auth.exchange_code_for_openid",
         side_effect=Exception("timeout"),

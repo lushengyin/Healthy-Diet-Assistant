@@ -1,4 +1,5 @@
 import uuid
+from collections.abc import AsyncGenerator, Generator
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -28,18 +29,18 @@ def test_user_with_profile(test_user: User) -> User:
 
 
 @pytest.fixture
-def mock_db_session():
+def mock_db_session() -> AsyncMock:
     return AsyncMock()
 
 
 @pytest.fixture
 def override_dependencies(
     mock_db_session: AsyncMock, test_user_with_profile: User
-):
-    async def override_get_db():
+) -> Generator[None, None, None]:
+    async def override_get_db() -> AsyncGenerator[AsyncMock, None]:
         yield mock_db_session
 
-    async def override_get_current_user():
+    async def override_get_current_user() -> User:
         return test_user_with_profile
 
     app.dependency_overrides[get_db] = override_get_db
@@ -53,7 +54,7 @@ async def test_get_me_authenticated(
     async_client: AsyncClient,
     test_user_with_profile: User,
     override_dependencies: None,
-):
+) -> None:
     resp = await async_client.get(
         "/api/v1/me",
         headers={"Authorization": "Bearer fake_token"},
@@ -69,7 +70,7 @@ async def test_get_me_authenticated(
 
 
 @pytest.mark.asyncio
-async def test_get_me_unauthenticated(async_client: AsyncClient):
+async def test_get_me_unauthenticated(async_client: AsyncClient) -> None:
     # Clear overrides so real auth kicks in
     app.dependency_overrides.clear()
 
@@ -83,7 +84,7 @@ async def test_update_profile(
     mock_db_session: AsyncMock,
     test_user_with_profile: User,
     override_dependencies: None,
-):
+) -> None:
     mock_result = MagicMock()
     mock_result.scalar_one.return_value = test_user_with_profile
     mock_db_session.execute.return_value = mock_result
@@ -110,10 +111,10 @@ async def test_update_profile_new_profile(
     mock_db_session: AsyncMock,
     test_user: User,
     override_dependencies: None,
-):
+) -> None:
     test_user.profile = None
 
-    async def override_get_current_user():
+    async def override_get_current_user() -> User:
         return test_user
 
     app.dependency_overrides[get_current_user] = override_get_current_user

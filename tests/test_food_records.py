@@ -1,4 +1,5 @@
 import uuid
+from collections.abc import AsyncGenerator, Generator
 from datetime import datetime, timezone
 from unittest.mock import AsyncMock, MagicMock
 
@@ -12,16 +13,16 @@ from app.models.user import User
 
 
 @pytest.fixture
-def mock_db_session():
+def mock_db_session() -> AsyncMock:
     return AsyncMock()
 
 
 @pytest.fixture
-def override_dependencies(mock_db_session: AsyncMock, test_user: User):
-    async def override_get_db():
+def override_dependencies(mock_db_session: AsyncMock, test_user: User) -> Generator[None, None, None]:
+    async def override_get_db() -> AsyncGenerator[AsyncMock, None]:
         yield mock_db_session
 
-    async def override_get_current_user():
+    async def override_get_current_user() -> User:
         return test_user
 
     app.dependency_overrides[get_db] = override_get_db
@@ -58,7 +59,7 @@ async def test_create_food_record(
     async_client: AsyncClient,
     mock_db_session: AsyncMock,
     override_dependencies: None,
-):
+) -> None:
     async def _mock_refresh(instance: object) -> None:
         from app.models.food_record import FoodRecord
         if isinstance(instance, FoodRecord):
@@ -88,7 +89,7 @@ async def test_create_food_record(
 async def test_create_food_record_invalid_meal_type(
     async_client: AsyncClient,
     override_dependencies: None,
-):
+) -> None:
     resp = await async_client.post(
         "/api/v1/food-records",
         headers={"Authorization": "Bearer fake_token"},
@@ -103,7 +104,7 @@ async def test_get_today_records_empty(
     async_client: AsyncClient,
     mock_db_session: AsyncMock,
     override_dependencies: None,
-):
+) -> None:
     mock_result = MagicMock()
     mock_result.scalars.return_value.all.return_value = []
     mock_db_session.execute.return_value = mock_result
@@ -127,7 +128,7 @@ async def test_get_today_records_with_data(
     mock_db_session: AsyncMock,
     sample_record: FoodRecord,
     override_dependencies: None,
-):
+) -> None:
     mock_result = MagicMock()
     mock_result.scalars.return_value.all.return_value = [sample_record]
     mock_db_session.execute.return_value = mock_result
@@ -150,7 +151,7 @@ async def test_list_food_records(
     mock_db_session: AsyncMock,
     sample_record: FoodRecord,
     override_dependencies: None,
-):
+) -> None:
     mock_count_result = MagicMock()
     mock_count_result.scalar_one.return_value = 1
     mock_records_result = MagicMock()
@@ -176,7 +177,7 @@ async def test_get_food_record_by_id(
     mock_db_session: AsyncMock,
     sample_record: FoodRecord,
     override_dependencies: None,
-):
+) -> None:
     mock_result = MagicMock()
     mock_result.scalar_one_or_none.return_value = sample_record
     mock_db_session.execute.return_value = mock_result
@@ -198,7 +199,7 @@ async def test_get_food_record_not_found(
     async_client: AsyncClient,
     mock_db_session: AsyncMock,
     override_dependencies: None,
-):
+) -> None:
     mock_result = MagicMock()
     mock_result.scalar_one_or_none.return_value = None
     mock_db_session.execute.return_value = mock_result
@@ -218,7 +219,7 @@ async def test_update_food_record(
     mock_db_session: AsyncMock,
     sample_record: FoodRecord,
     override_dependencies: None,
-):
+) -> None:
     mock_result = MagicMock()
     mock_result.scalar_one_or_none.return_value = sample_record
     mock_db_session.execute.return_value = mock_result
@@ -240,7 +241,7 @@ async def test_delete_food_record(
     mock_db_session: AsyncMock,
     sample_record: FoodRecord,
     override_dependencies: None,
-):
+) -> None:
     mock_result = MagicMock()
     mock_result.scalar_one_or_none.return_value = sample_record
     mock_db_session.execute.return_value = mock_result
@@ -259,7 +260,7 @@ async def test_delete_food_record_not_found(
     async_client: AsyncClient,
     mock_db_session: AsyncMock,
     override_dependencies: None,
-):
+) -> None:
     mock_result = MagicMock()
     mock_result.scalar_one_or_none.return_value = None
     mock_db_session.execute.return_value = mock_result
@@ -273,7 +274,7 @@ async def test_delete_food_record_not_found(
 
 
 @pytest.mark.asyncio
-async def test_food_records_unauthenticated(async_client: AsyncClient):
+async def test_food_records_unauthenticated(async_client: AsyncClient) -> None:
     app.dependency_overrides.clear()
 
     resp = await async_client.post(

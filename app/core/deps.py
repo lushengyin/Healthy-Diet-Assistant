@@ -12,6 +12,8 @@ from app.core.security import decode_access_token
 from app.db.session import get_db
 from app.models.user import User
 
+__all__ = ["DBSession", "CurrentUser", "get_current_user", "get_db"]
+
 DBSession = Annotated[AsyncSession, Depends(get_db)]
 
 security_scheme = HTTPBearer()

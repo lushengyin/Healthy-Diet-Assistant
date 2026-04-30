@@ -1,4 +1,5 @@
 import uuid
+from collections.abc import AsyncGenerator
 from datetime import datetime, timezone
 
 import pytest
@@ -34,7 +35,7 @@ def auth_token(test_user_id: uuid.UUID) -> str:
 
 
 @pytest.fixture
-async def async_client() -> AsyncClient:
+async def async_client() -> AsyncGenerator[AsyncClient, None]:
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         yield client
