@@ -37,8 +37,8 @@
         "Tests pass"
       ],
       "priority": 2,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Implemented User & UserProfile models, JWT auth, WeChat OAuth service, auth/users endpoints, Alembic migration. 8 tests passing, mypy/ruff clean."
     },
     {
       "id": "US-003",

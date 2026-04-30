@@ -1,8 +1,47 @@
+import uuid
 from typing import Annotated
 
-from fastapi import Depends
+from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from jose import JWTError
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import joinedload
 
+from app.core.security import decode_access_token
 from app.db.session import get_db
+from app.models.user import User
 
 DBSession = Annotated[AsyncSession, Depends(get_db)]
+
+security_scheme = HTTPBearer()
+
+
+async def get_current_user(
+    credentials: Annotated[HTTPAuthorizationCredentials, Depends(security_scheme)],
+    db: DBSession,
+) -> User:
+    try:
+        payload = decode_access_token(credentials.credentials)
+        user_id = payload.get("sub")
+        if user_id is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token"
+            )
+    except JWTError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token"
+        )
+
+    result = await db.execute(
+        select(User).options(joinedload(User.profile)).where(User.id == uuid.UUID(user_id))
+    )
+    user = result.unique().scalar_one_or_none()
+    if user is None or user.status != "active":
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found or inactive"
+        )
+    return user
+
+
+CurrentUser = Annotated[User, Depends(get_current_user)]

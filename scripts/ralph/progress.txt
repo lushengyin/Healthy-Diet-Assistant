@@ -1,0 +1,35 @@
+# Ralph Progress Log
+Started: Fri May  1 01:53:55 CST 2026
+
+## Codebase Patterns
+- FastAPI dependency injection uses `Annotated[Type, Depends(func)]` pattern (see `app/core/deps.py`)
+- SQLAlchemy 2.0 async with `Mapped` annotations and `mapped_column()`
+- All models MUST be imported in `app/models/__init__.py` for Alembic auto-detection
+- Alembic uses async engine from `settings.DATABASE_URL` (not `alembic.ini` hardcoded URL)
+- Tests use `app.dependency_overrides` to mock database session and auth dependencies
+- JWT auth via `HTTPBearer` + `python-jose`, user loaded with `joinedload(User.profile)` to avoid N+1
+- Response models use `model_config = {"from_attributes": True}` for ORM model conversion
+- WeChat mini-program OAuth endpoint: `https://api.weixin.qq.com/sns/jscode2session`
+
+---
+## Fri May  1 02:10:00 CST 2026 - US-002
+- Created `app/models/user.py`: User and UserProfile SQLAlchemy models with UUID PKs, proper relationships
+- Created `app/schemas/user.py`: Pydantic request/response schemas (WeChatLoginRequest, TokenResponse, UserWithProfileResponse, ProfileUpdateRequest)
+- Created `app/core/security.py`: JWT create_access_token() and decode_access_token() using python-jose
+- Created `app/services/wechat.py`: exchange_code_for_openid() calling WeChat jscode2session API
+- Created `app/api/v1/auth.py`: POST /api/v1/auth/wechat-login endpoint
+- Created `app/api/v1/users.py`: GET /api/v1/me and PUT /api/v1/me/profile endpoints
+- Updated `app/core/deps.py`: Added get_current_user dependency with JWT verification + joinedload profile
+- Updated `app/models/__init__.py`: Exports User and UserProfile for Alembic discovery
+- Updated `app/api/v1/router.py`: Mounted auth and users routers
+- Created Alembic migration `3a1b2c3d4e5f_add_users_and_user_profiles.py`
+- Created `tests/conftest.py`, `tests/test_auth.py` (4 tests), `tests/test_users.py` (4 tests)
+- All 8 tests passing, mypy clean, ruff clean
+- **Files changed:** app/models/__init__.py, app/models/user.py, app/schemas/user.py, app/core/security.py, app/core/deps.py, app/services/wechat.py, app/api/v1/auth.py, app/api/v1/users.py, app/api/v1/router.py, alembic/versions/3a1b2c3d4e5f_add_users_and_user_profiles.py, tests/__init__.py, tests/conftest.py, tests/test_auth.py, tests/test_users.py, prd.json
+- **Learnings for future iterations:**
+  - The `get_current_user` dependency uses `joinedload(User.profile)` to eagerly load the profile - endpoints that need profile should use this dependency
+  - When updating profile, need to `db.refresh(user)` after `db.flush()` to get the updated state
+  - WeChat service uses httpx.AsyncClient with proper error handling (ValueError for bad code, general Exception for API unavailable)
+  - `app.dependency_overrides` pattern works well for testing authenticated endpoints
+---
+
