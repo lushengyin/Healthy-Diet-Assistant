@@ -1,0 +1,347 @@
+/* Loading */
+.loading-container {
+  display: flex;
+  justify-content: center;
+  padding: 120rpx;
+}
+
+.loading-text {
+  font-size: var(--font-sm);
+  color: var(--color-text-hint);
+}
+
+/* Detail Content */
+.detail-content {
+  padding-bottom: 60rpx;
+}
+
+/* Header */
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx 32rpx;
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+  margin-bottom: 12rpx;
+}
+
+.detail-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-meal-label {
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--color-primary);
+  margin-bottom: 4rpx;
+}
+
+.detail-time {
+  font-size: var(--font-xs);
+  color: var(--color-text-hint);
+}
+
+.detail-cal {
+  font-size: var(--font-xl);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+/* Card Label */
+.card-label {
+  display: block;
+  font-size: var(--font-xs);
+  color: var(--color-text-hint);
+  margin-bottom: 12rpx;
+  text-transform: uppercase;
+  letter-spacing: 2rpx;
+}
+
+/* Raw Text */
+.raw-text-card {
+  margin-bottom: 12rpx;
+}
+
+.raw-text-value {
+  font-size: var(--font-md);
+  color: var(--color-text);
+  line-height: 1.6;
+  font-style: italic;
+}
+
+/* Parsed Foods in Detail */
+.parsed-foods-list {
+  padding: 12rpx;
+  background: var(--color-bg);
+  border-radius: var(--radius-sm);
+}
+
+.food-detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid var(--color-border);
+}
+
+.food-detail-item:last-child {
+  border-bottom: none;
+}
+
+.food-detail-left {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.food-detail-name {
+  font-size: var(--font-sm);
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.food-detail-amount {
+  font-size: var(--font-xs);
+  color: var(--color-text-hint);
+}
+
+.food-detail-right {
+  text-align: right;
+}
+
+.food-detail-cal {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+/* AI Timeout */
+.ai-timeout-card {
+  text-align: center;
+}
+
+.ai-timeout-text {
+  font-size: var(--font-sm);
+  color: var(--color-warning);
+}
+
+/* Nutrition Grid */
+.nutrition-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16rpx;
+}
+
+.nutrition-cell {
+  text-align: center;
+  padding: 16rpx 8rpx;
+  background: var(--color-bg);
+  border-radius: var(--radius-sm);
+}
+
+.nutrition-cell-value {
+  display: block;
+  font-size: var(--font-lg);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.nutrition-cell-label {
+  display: block;
+  font-size: var(--font-xs);
+  color: var(--color-text-hint);
+  margin-top: 4rpx;
+}
+
+/* Confidence Detail */
+.confidence-detail {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.confidence-track-large {
+  flex: 1;
+  height: 12rpx;
+  background: var(--color-bg);
+  border-radius: 6rpx;
+  overflow: hidden;
+}
+
+.confidence-fill-large {
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: 6rpx;
+  transition: width 0.5s;
+}
+
+.confidence-value-large {
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+/* Feedback Card */
+.feedback-card {
+  margin-bottom: 12rpx;
+}
+
+.feedback-summary {
+  display: block;
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  margin-bottom: 12rpx;
+}
+
+.feedback-suggestion {
+  display: block;
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  padding: 12rpx;
+  background: #FFF8E1;
+  border-radius: var(--radius-sm);
+}
+
+/* Edit Section */
+.edit-card {
+  margin-bottom: 12rpx;
+  border: 2rpx solid var(--color-primary);
+}
+
+.edit-card textarea {
+  width: 100%;
+  font-size: var(--font-md);
+  color: var(--color-text);
+  background: var(--color-bg);
+  padding: 16rpx;
+  border-radius: var(--radius-sm);
+  min-height: 100rpx;
+  box-sizing: border-box;
+}
+
+.edit-meal-types {
+  display: flex;
+  gap: 12rpx;
+  margin-top: 12rpx;
+}
+
+.edit-meal-tag {
+  flex: 1;
+  text-align: center;
+  padding: 10rpx 0;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+  background: var(--color-bg);
+}
+
+.edit-meal-tag.active {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16rpx;
+  margin-top: 16rpx;
+}
+
+/* Action Buttons */
+.action-buttons {
+  display: flex;
+  gap: 16rpx;
+  margin: 0 24rpx;
+}
+
+.btn-secondary {
+  flex: 1;
+  text-align: center;
+  padding: 20rpx;
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-md);
+  font-size: var(--font-md);
+}
+
+.btn-danger {
+  flex: 1;
+  text-align: center;
+  padding: 20rpx;
+  background: #FFEBEE;
+  color: #E53935;
+  border-radius: var(--radius-md);
+  font-size: var(--font-md);
+}
+
+.btn-cancel {
+  padding: 12rpx 32rpx;
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-sm);
+}
+
+.btn-save {
+  padding: 12rpx 32rpx;
+  background: var(--color-primary);
+  color: #fff;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-sm);
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  width: 560rpx;
+  background: #fff;
+  border-radius: var(--radius-lg);
+  padding: 48rpx 40rpx;
+}
+
+.modal-title {
+  display: block;
+  font-size: var(--font-lg);
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 12rpx;
+  text-align: center;
+}
+
+.modal-text {
+  display: block;
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  text-align: center;
+  margin-bottom: 40rpx;
+  line-height: 1.5;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 16rpx;
+  justify-content: center;
+}
+
+.estimate-badge {
+  font-size: var(--font-xs);
+  color: var(--color-text-hint);
+  margin-left: 4rpx;
+}

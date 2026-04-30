@@ -1,3 +1,293 @@
+/* Record Input Section */
+.record-input-section {
+  padding: 16rpx 24rpx;
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.quick-record-input {
+  display: flex;
+  align-items: center;
+  background: var(--color-bg);
+  border-radius: var(--radius-md);
+  padding: 8rpx 8rpx 8rpx 24rpx;
+  border: 2rpx solid transparent;
+  transition: border-color 0.2s;
+}
+
+.quick-record-input:focus-within {
+  border-color: var(--color-primary);
+}
+
+.quick-record-input input {
+  flex: 1;
+  font-size: var(--font-md);
+  color: var(--color-text);
+  min-height: 72rpx;
+}
+
+.send-btn {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  background: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.send-btn text {
+  color: #fff;
+  font-size: 32rpx;
+  font-weight: 500;
+}
+
+.send-btn.disabled {
+  background: #ccc;
+}
+
+/* Meal Type Selector */
+.meal-type-selector {
+  display: flex;
+  margin-top: 12rpx;
+  gap: 12rpx;
+}
+
+.meal-type-tag {
+  flex: 1;
+  text-align: center;
+  padding: 10rpx 0;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+  background: var(--color-bg);
+  transition: all 0.2s;
+}
+
+.meal-type-tag.active {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+/* Quota Bar */
+.quota-bar {
+  display: flex;
+  align-items: center;
+  margin-top: 12rpx;
+  gap: 12rpx;
+}
+
+.quota-text {
+  font-size: var(--font-xs);
+  color: var(--color-text-hint);
+  flex-shrink: 0;
+}
+
+.quota-progress {
+  flex: 1;
+  height: 6rpx;
+  background: var(--color-bg);
+  border-radius: 3rpx;
+  overflow: hidden;
+}
+
+.quota-fill {
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: 3rpx;
+  transition: width 0.3s;
+}
+
+/* Loading */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48rpx;
+}
+
+.loading-icon {
+  font-size: 64rpx;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.3; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+.loading-text {
+  margin-top: 12rpx;
+  font-size: var(--font-sm);
+  color: var(--color-text-hint);
+}
+
+/* Result Card */
+.result-card {
+  margin: 16rpx 24rpx;
+  border-left: 4rpx solid var(--color-primary);
+}
+
+.result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.result-meal-label {
+  font-size: var(--font-xs);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  padding: 4rpx 16rpx;
+  border-radius: 6rpx;
+}
+
+.result-close {
+  font-size: 32rpx;
+  color: var(--color-text-hint);
+  padding: 4rpx 8rpx;
+}
+
+/* AI Timeout */
+.result-timeout {
+  text-align: center;
+  padding: 24rpx 0;
+}
+
+.timeout-icon {
+  font-size: 48rpx;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.timeout-text {
+  display: block;
+  font-size: var(--font-sm);
+  color: var(--color-warning);
+  margin-bottom: 8rpx;
+}
+
+.timeout-raw {
+  display: block;
+  font-size: var(--font-xs);
+  color: var(--color-text-hint);
+  font-style: italic;
+}
+
+/* Nutrition Summary */
+.nutrition-summary {
+  margin: 16rpx 0;
+}
+
+.nutrition-row {
+  display: flex;
+  justify-content: space-around;
+}
+
+.nutrition-item {
+  text-align: center;
+}
+
+.nutrition-value {
+  display: block;
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.nutrition-label {
+  display: block;
+  font-size: var(--font-xs);
+  color: var(--color-text-hint);
+  margin-top: 4rpx;
+}
+
+/* Confidence Bar */
+.confidence-bar {
+  display: flex;
+  align-items: center;
+  margin: 12rpx 0;
+  gap: 12rpx;
+}
+
+.confidence-label {
+  font-size: var(--font-xs);
+  color: var(--color-text-hint);
+  flex-shrink: 0;
+}
+
+.confidence-track {
+  flex: 1;
+  height: 8rpx;
+  background: var(--color-bg);
+  border-radius: 4rpx;
+  overflow: hidden;
+}
+
+.confidence-fill {
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: 4rpx;
+  transition: width 0.5s;
+}
+
+.confidence-value {
+  font-size: var(--font-xs);
+  color: var(--color-text-hint);
+  flex-shrink: 0;
+}
+
+/* Feedback in result */
+.feedback-summary {
+  display: block;
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+  margin-bottom: 8rpx;
+}
+
+.feedback-suggestion {
+  display: block;
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+/* Error Card */
+.error-card {
+  margin: 16rpx 24rpx;
+  background: #FFF3E0;
+  border: 1rpx solid #FFE0B2;
+  text-align: center;
+}
+
+.error-text {
+  display: block;
+  font-size: var(--font-sm);
+  color: var(--color-warning);
+  margin-bottom: 16rpx;
+}
+
+.upgrade-hint {
+  display: block;
+  font-size: var(--font-xs);
+  color: var(--color-primary);
+  margin-top: 8rpx;
+}
+
+.retry-btn {
+  display: inline-block;
+  padding: 12rpx 48rpx;
+  background: var(--color-primary);
+  color: #fff;
+  border-radius: var(--radius-md);
+  font-size: var(--font-sm);
+}
+
 /* Meal Tabs */
 .meal-tabs {
   display: flex;
@@ -46,6 +336,17 @@
   gap: 12rpx;
 }
 
+.record-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.record-arrow {
+  font-size: var(--font-xl);
+  color: var(--color-text-hint);
+}
+
 .record-meal-label {
   font-size: var(--font-xs);
   color: var(--color-primary);
@@ -92,16 +393,21 @@
   border-bottom: none;
 }
 
+.food-info {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
 .food-name {
   font-size: var(--font-sm);
   color: var(--color-text);
-  flex: 1;
 }
 
 .food-amount {
   font-size: var(--font-xs);
   color: var(--color-text-hint);
-  margin: 0 12rpx;
 }
 
 .food-cal {
@@ -124,21 +430,33 @@
   line-height: 1.5;
 }
 
-/* FAB */
-.fab {
-  position: fixed;
-  bottom: 120rpx;
-  right: 40rpx;
-  width: 96rpx;
-  height: 96rpx;
-  border-radius: 50%;
-  background: var(--color-primary);
-  color: #fff;
+/* Empty State */
+.empty-state {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: 48rpx;
-  font-weight: 300;
-  box-shadow: 0 8rpx 24rpx rgba(76, 175, 80, 0.3);
-  z-index: 100;
+  padding: 80rpx 40rpx;
+}
+
+.empty-state-icon {
+  font-size: 80rpx;
+  margin-bottom: 16rpx;
+}
+
+.empty-state-text {
+  font-size: var(--font-md);
+  color: var(--color-text-secondary);
+  margin-bottom: 8rpx;
+}
+
+.empty-state-hint {
+  font-size: var(--font-xs);
+  color: var(--color-text-hint);
+}
+
+.estimate-badge {
+  font-size: var(--font-xs);
+  color: var(--color-text-hint);
+  margin-left: 4rpx;
 }

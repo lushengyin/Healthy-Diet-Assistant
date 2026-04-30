@@ -4,7 +4,8 @@
     "pages/onboarding/onboarding",
     "pages/records/records",
     "pages/report/report",
-    "pages/profile/profile"
+    "pages/profile/profile",
+    "pages/record-detail/record-detail"
   ],
   "window": {
     "backgroundTextStyle": "light",

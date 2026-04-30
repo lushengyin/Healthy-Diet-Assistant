@@ -1,4 +1,129 @@
 <view class="container">
+  <!-- Record Input Section -->
+  <view class="record-input-section">
+    <view class="quick-record-input">
+      <input
+        placeholder="说句话记录饮食..."
+        value="{{inputText}}"
+        bindinput="onInputChange"
+        bindconfirm="submitRecord"
+        confirm-type="send"
+        disabled="{{submitting}}"
+      />
+      <view
+        class="send-btn {{inputText && !submitting ? '' : 'disabled'}}"
+        bindtap="submitRecord"
+      >
+        <text>↑</text>
+      </view>
+    </view>
+    <view class="meal-type-selector">
+      <view
+        wx:for="{{recordMealTypes}}"
+        wx:key="value"
+        class="meal-type-tag {{selectedMealType === item.value ? 'active' : ''}}"
+        data-type="{{item.value}}"
+        bindtap="selectMealType"
+      >
+        {{item.icon}} {{item.label}}
+      </view>
+    </view>
+
+    <!-- Quota indicator -->
+    <view class="quota-bar">
+      <text class="quota-text">今日剩余 {{quotaRemaining}}/{{quotaLimit}} 次</text>
+      <view class="quota-progress">
+        <view class="quota-fill" style="width: {{quotaUsed / quotaLimit * 100}}%"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Loading State -->
+  <view wx:if="{{submitting}}" class="loading-container">
+    <text class="loading-icon">🤖</text>
+    <text class="loading-text">AI 正在分析...</text>
+  </view>
+
+  <!-- Result Card -->
+  <view wx:if="{{latestResult && !latestResult._error && !submitting}}" class="card result-card">
+    <view class="result-header">
+      <text class="result-meal-label">
+        {{MEAL_LABELS[latestResult.meal_type] || latestResult.meal_type}}
+      </text>
+      <text class="result-close" bindtap="dismissResult">✕</text>
+    </view>
+
+    <!-- AI Timeout fallback -->
+    <view wx:if="{{!latestResult.parsed_foods || latestResult.parsed_foods.length === 0}}" class="result-timeout">
+      <text class="timeout-icon">⏳</text>
+      <text class="timeout-text">已记录原文，稍后补充分析</text>
+      <text class="timeout-raw">"{{latestResult.raw_text}}"</text>
+    </view>
+
+    <!-- Parsed Foods -->
+    <view wx:else>
+      <view class="parsed-foods">
+        <view wx:for="{{latestResult.parsed_foods}}" wx:key="name" wx:for-item="food" class="food-item">
+          <view class="food-info">
+            <text class="food-name">{{food.name}}</text>
+            <text class="food-amount">{{food.amount || ''}}</text>
+          </view>
+          <text class="food-cal">{{food.calories_est || 0}} kcal<text class="estimate-badge">估算</text></text>
+        </view>
+      </view>
+
+      <!-- Nutrition Summary -->
+      <view wx:if="{{latestResult.nutrition && latestResult.nutrition.total}}" class="nutrition-summary">
+        <view class="nutrition-row">
+          <view class="nutrition-item">
+            <text class="nutrition-value">{{latestResult.calories_est || 0}}</text>
+            <text class="nutrition-label">热量(kcal)</text>
+          </view>
+          <view class="nutrition-item">
+            <text class="nutrition-value">{{latestResult.protein_est || 0}}g</text>
+            <text class="nutrition-label">蛋白质</text>
+          </view>
+          <view class="nutrition-item">
+            <text class="nutrition-value">{{latestResult.carbs_est || 0}}g</text>
+            <text class="nutrition-label">碳水</text>
+          </view>
+          <view class="nutrition-item">
+            <text class="nutrition-value">{{latestResult.fat_est || 0}}g</text>
+            <text class="nutrition-label">脂肪</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- AI Confidence -->
+      <view wx:if="{{latestResult.ai_confidence != null}}" class="confidence-bar">
+        <text class="confidence-label">AI 置信度</text>
+        <view class="confidence-track">
+          <view class="confidence-fill" style="width: {{latestResult.ai_confidence * 100}}%"></view>
+        </view>
+        <text class="confidence-value">{{(latestResult.ai_confidence * 100).toFixed(0)}}%</text>
+      </view>
+
+      <!-- AI Feedback -->
+      <view wx:if="{{latestResult.feedback}}" class="record-feedback">
+        <text class="feedback-summary">{{latestResult.feedback.summary}}</text>
+        <text wx:if="{{latestResult.feedback.suggestion}}" class="feedback-suggestion">💡 {{latestResult.feedback.suggestion}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Error Result -->
+  <view wx:if="{{latestResult && latestResult._error === 'network' && !submitting}}" class="card error-card">
+    <text class="error-text">网络异常，无法提交记录</text>
+    <view class="retry-btn" bindtap="retrySubmit">
+      <text>重新提交</text>
+    </view>
+  </view>
+
+  <view wx:if="{{latestResult && latestResult._error === 'quota_exceeded' && !submitting}}" class="card error-card">
+    <text class="error-text">今日记录次数已用完 ({{quotaLimit}}/{{quotaLimit}})</text>
+    <text class="upgrade-hint">开通 Pro 解锁无限记录</text>
+  </view>
+
   <!-- Meal Type Tabs -->
   <view class="meal-tabs">
     <view
@@ -14,19 +139,30 @@
 
   <!-- Records List -->
   <view wx:if="{{records.length > 0}}" class="record-list">
-    <view wx:for="{{records}}" wx:key="id" class="card record-card">
+    <view
+      wx:for="{{records}}"
+      wx:for-item="record"
+      wx:key="id"
+      wx:if="{{activeTab === 'all' || record.mealType === activeTab}}"
+      class="card record-card"
+      bindtap="goDetail"
+      data-id="{{record.id}}"
+    >
       <view class="record-header">
         <view class="record-meta">
-          <text class="record-meal-label">{{item.mealTypeLabel}}</text>
-          <text class="record-time">{{item.recordedTime}}</text>
+          <text class="record-meal-label">{{record.mealTypeLabel}}</text>
+          <text class="record-time">{{record.recordedTime}}</text>
         </view>
-        <text class="record-cal">{{item.calories_est || 0}}<text class="estimate-badge">估算</text></text>
+        <view class="record-header-right">
+          <text class="record-arrow">›</text>
+          <text class="record-cal">{{record.calories_est || 0}}<text class="estimate-badge">估算</text></text>
+        </view>
       </view>
-      <text class="record-text">{{item.raw_text}}</text>
+      <text class="record-text">{{record.raw_text}}</text>
 
-      <!-- Parsed foods -->
-      <view wx:if="{{item.parsed_foods && item.parsed_foods.length > 0}}" class="parsed-foods">
-        <view wx:for="{{item.parsed_foods}}" wx:key="name" wx:for-item="food" class="food-item">
+      <!-- Parsed foods preview -->
+      <view wx:if="{{record.parsed_foods && record.parsed_foods.length > 0}}" class="parsed-foods">
+        <view wx:for="{{record.parsed_foods}}" wx:key="name" wx:for-item="food" class="food-item">
           <text class="food-name">{{food.name}}</text>
           <text class="food-amount">{{food.amount || ''}}</text>
           <text class="food-cal">{{food.calories_est || 0}} kcal</text>
@@ -34,8 +170,8 @@
       </view>
 
       <!-- AI Feedback -->
-      <view wx:if="{{item.feedback}}" class="record-feedback">
-        <text class="feedback-text">{{item.feedback.summary || item.feedback.suggestion}}</text>
+      <view wx:if="{{record.feedback}}" class="record-feedback">
+        <text class="feedback-text">{{record.feedback.summary || record.feedback.suggestion}}</text>
       </view>
     </view>
   </view>
@@ -44,11 +180,6 @@
   <view wx:else class="empty-state">
     <text class="empty-state-icon">📋</text>
     <text class="empty-state-text">暂无{{activeLabel}}记录</text>
-    <text class="empty-state-hint">去首页记录今天的饮食吧</text>
-  </view>
-
-  <!-- Add Button -->
-  <view class="fab" bindtap="goRecord">
-    <text>+</text>
+    <text class="empty-state-hint">在上方输入框说句话，记录饮食吧！</text>
   </view>
 </view>

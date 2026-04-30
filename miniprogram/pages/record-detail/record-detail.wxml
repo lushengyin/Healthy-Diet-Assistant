@@ -1,0 +1,139 @@
+<view class="container">
+  <!-- Loading -->
+  <view wx:if="{{loading}}" class="loading-container">
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- Record Detail -->
+  <view wx:elif="{{record}}" class="detail-content">
+    <!-- Header Info -->
+    <view class="detail-header">
+      <view class="detail-meta">
+        <text class="detail-meal-label">{{MEAL_LABELS[record.meal_type] || record.meal_type}}</text>
+        <text class="detail-time">{{formatTime(record.recorded_at)}}</text>
+      </view>
+      <text class="detail-cal">{{record.calories_est || 0}}<text class="estimate-badge">估算 kcal</text></text>
+    </view>
+
+    <!-- Raw Text -->
+    <view class="card raw-text-card">
+      <text class="card-label">原文记录</text>
+      <text class="raw-text-value">"{{record.raw_text}}"</text>
+    </view>
+
+    <!-- Parsed Foods -->
+    <view wx:if="{{record.parsed_foods && record.parsed_foods.length > 0}}" class="card">
+      <text class="card-label">AI 解析食物</text>
+      <view class="parsed-foods-list">
+        <view wx:for="{{record.parsed_foods}}" wx:key="name" wx:for-item="food" class="food-detail-item">
+          <view class="food-detail-left">
+            <text class="food-detail-name">{{food.name}}</text>
+            <text wx:if="{{food.amount}}" class="food-detail-amount">{{food.amount}}</text>
+          </view>
+          <view class="food-detail-right">
+            <text class="food-detail-cal">{{food.calories_est || 0}} kcal</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- AI Timeout fallback -->
+    <view wx:if="{{!record.parsed_foods || record.parsed_foods.length === 0}}" class="card ai-timeout-card">
+      <text class="ai-timeout-text">⏳ AI 分析超时，原文已保存</text>
+    </view>
+
+    <!-- Full Nutrition Breakdown -->
+    <view class="card">
+      <text class="card-label">营养估算<text class="estimate-badge">估算</text></text>
+      <view class="nutrition-grid">
+        <view class="nutrition-cell">
+          <text class="nutrition-cell-value">{{record.calories_est || 0}}</text>
+          <text class="nutrition-cell-label">热量 (kcal)</text>
+        </view>
+        <view class="nutrition-cell">
+          <text class="nutrition-cell-value">{{record.protein_est || 0}}g</text>
+          <text class="nutrition-cell-label">蛋白质</text>
+        </view>
+        <view class="nutrition-cell">
+          <text class="nutrition-cell-value">{{record.carbs_est || 0}}g</text>
+          <text class="nutrition-cell-label">碳水化合物</text>
+        </view>
+        <view class="nutrition-cell">
+          <text class="nutrition-cell-value">{{record.fat_est || 0}}g</text>
+          <text class="nutrition-cell-label">脂肪</text>
+        </view>
+        <view class="nutrition-cell">
+          <text class="nutrition-cell-value">{{record.fiber_est || 0}}g</text>
+          <text class="nutrition-cell-label">膳食纤维</text>
+        </view>
+        <view wx:if="{{record.health_score != null}}" class="nutrition-cell">
+          <text class="nutrition-cell-value">{{record.health_score}}</text>
+          <text class="nutrition-cell-label">健康评分</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- AI Confidence -->
+    <view wx:if="{{record.ai_confidence != null}}" class="card">
+      <text class="card-label">AI 置信度</text>
+      <view class="confidence-detail">
+        <view class="confidence-track-large">
+          <view class="confidence-fill-large" style="width: {{record.ai_confidence * 100}}%"></view>
+        </view>
+        <text class="confidence-value-large">{{(record.ai_confidence * 100).toFixed(0)}}%</text>
+      </view>
+    </view>
+
+    <!-- AI Feedback -->
+    <view wx:if="{{record.feedback}}" class="card feedback-card">
+      <text class="card-label">AI 反馈</text>
+      <text class="feedback-summary">{{record.feedback.summary}}</text>
+      <text wx:if="{{record.feedback.suggestion}}" class="feedback-suggestion">💡 {{record.feedback.suggestion}}</text>
+    </view>
+
+    <!-- Edit Section -->
+    <view wx:if="{{editing}}" class="card edit-card">
+      <text class="card-label">编辑记录</text>
+      <textarea
+        value="{{editText}}"
+        bindinput="onEditInput"
+        placeholder="修改描述..."
+        maxlength="500"
+        auto-height
+      />
+      <view class="edit-meal-types">
+        <view
+          wx:for="{{editMealTypes}}"
+          wx:key="value"
+          class="edit-meal-tag {{editMealType === item.value ? 'active' : ''}}"
+          data-type="{{item.value}}"
+          bindtap="selectEditMealType"
+        >
+          {{item.label}}
+        </view>
+      </view>
+      <view class="edit-actions">
+        <view class="btn-cancel" bindtap="cancelEdit">取消</view>
+        <view class="btn-save" bindtap="saveEdit">保存</view>
+      </view>
+    </view>
+
+    <!-- Action Buttons -->
+    <view class="action-buttons">
+      <view class="btn-secondary" bindtap="startEdit">编辑</view>
+      <view class="btn-danger" bindtap="showDelete">删除</view>
+    </view>
+  </view>
+
+  <!-- Delete Confirmation Modal -->
+  <view wx:if="{{showDeleteConfirm}}" class="modal-overlay" bindtap="hideDelete">
+    <view class="modal-content" catchtap="">
+      <text class="modal-title">确认删除</text>
+      <text class="modal-text">删除后无法恢复，确定要删除这条记录吗？</text>
+      <view class="modal-actions">
+        <view class="btn-cancel" bindtap="hideDelete">取消</view>
+        <view class="btn-danger" bindtap="confirmDelete">删除</view>
+      </view>
+    </view>
+  </view>
+</view>
