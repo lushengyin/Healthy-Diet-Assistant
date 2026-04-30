@@ -1,0 +1,309 @@
+{
+  "project": "AIDietCoach",
+  "branchName": "ralph/ai-diet-coach",
+  "description": "AI 饮食打卡教练 — 每天一句话记录饮食，AI 自动解析营养，3 天看出饮食问题，7 天生成改善计划。微信小程序 + FastAPI 后端，面向减脂外卖党人群。",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Backend project scaffolding",
+      "description": "As a developer, I need to initialize the FastAPI backend project with database, migrations, and Docker setup.",
+      "acceptanceCriteria": [
+        "FastAPI project skeleton with app/ directory structure (api, core, db, models, schemas, services, ai, tasks)",
+        "PostgreSQL connection via SQLAlchemy 2.0 async with session management",
+        "Redis connection configured",
+        "Alembic initialized with first migration",
+        "Docker Compose file with FastAPI, PostgreSQL, and Redis services",
+        "Environment variables loaded from .env via pydantic-settings",
+        "Health check endpoint GET /api/v1/health returns ok",
+        "Typecheck passes"
+      ],
+      "priority": 1,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-002",
+      "title": "User system with WeChat login",
+      "description": "As a user, I want to sign up and log in via WeChat so I can access the app securely.",
+      "acceptanceCriteria": [
+        "users table: id (UUID PK), wx_openid (unique), wx_unionid, nickname, avatar_url, status, timestamps",
+        "user_profiles table: id (UUID PK), user_id (FK unique), gender, age, height_cm, weight_kg, goal (lose_fat/gain_muscle/maintain/healthy_diet), activity_level, allergies (JSONB), preferences (JSONB), timestamps",
+        "POST /api/v1/auth/wechat-login accepts WeChat code, exchanges for openid via WeChat API, creates or returns user with JWT token",
+        "GET /api/v1/me returns current user with profile",
+        "PUT /api/v1/me/profile updates user profile and goal",
+        "JWT authentication middleware protects all non-auth endpoints",
+        "Alembic migration creates both tables",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 2,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-003",
+      "title": "Food records backend API",
+      "description": "As a user, I need to create, view, edit, and delete my meal records via API.",
+      "acceptanceCriteria": [
+        "food_records table: id (UUID PK), user_id (FK), meal_type (breakfast/lunch/dinner/snack), raw_text, parsed_foods (JSONB), nutrition (JSONB), calories_est, protein_est, carbs_est, fat_est, fiber_est, health_score, ai_confidence, recorded_at, timestamps",
+        "Index on (user_id, recorded_at DESC)",
+        "POST /api/v1/food-records creates record with raw text (AI parsing comes later)",
+        "GET /api/v1/food-records/today returns today's records grouped by meal_type",
+        "GET /api/v1/food-records supports date range filtering with pagination",
+        "GET /api/v1/food-records/{id} returns single record detail",
+        "PUT /api/v1/food-records/{id} allows editing raw_text and meal_type",
+        "DELETE /api/v1/food-records/{id} soft-deletes or hard-deletes record",
+        "Alembic migration creates food_records table",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-004",
+      "title": "AI food parser engine",
+      "description": "As a user, I want the AI to parse my natural language meal descriptions into structured nutrition data with instant feedback.",
+      "acceptanceCriteria": [
+        "LLMProvider class with generate_json() method supporting scene-based prompts",
+        "Food parser prompt that outputs structured JSON: foods array with name/amount/calories_est/protein_est/carbs_est/fat_est/fiber_est/tags/health_note, total_nutrition, feedback (summary+suggestion), confidence, need_clarification",
+        "Pydantic schema validates all AI JSON output before accepting",
+        "Failed JSON validation triggers one automatic retry",
+        "Retry still failing falls back to raw text storage with empty nutrition fields",
+        "ai_call_logs table: id, user_id, scene, model_name, prompt_tokens, completion_tokens, latency_ms, request_payload, response_payload, success, error_message, created_at",
+        "POST /api/v1/food-records now triggers AI parsing and stores both parsed_foods and nutrition",
+        "API response includes feedback.summary and feedback.suggestion for instant user feedback",
+        "LLM model configurable via env var (LLM_PROVIDER, API keys)",
+        "Timeout set to 15 seconds for AI calls",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 4,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-005",
+      "title": "Daily report backend with scheduled generation",
+      "description": "As a user, I want to receive a daily diet summary at 9 PM with nutrition overview and personalized suggestions.",
+      "acceptanceCriteria": [
+        "daily_reports table: id (UUID PK), user_id (FK), report_date, score, summary (JSONB), nutrition (JSONB), highlights (JSONB), concerns (JSONB), suggestions (JSONB), timestamps, UNIQUE(user_id, report_date)",
+        "AI prompt generates daily summary from today's food records + user profile",
+        "Report JSON includes: greeting, meal_summary, nutrition_today (actual vs target per nutrient), highlights, concerns, score (0-100), score_change, tomorrow_tip, tone",
+        "POST /api/v1/reports/daily/generate triggers on-demand daily report generation",
+        "GET /api/v1/reports/daily?date=YYYY-MM-DD returns stored report",
+        "APScheduler job runs daily at 21:00 to generate reports for active users",
+        "Redis lock prevents duplicate generation per user per day",
+        "Free users get basic summary, Pro users get full report (gating in US-006)",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 5,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-006",
+      "title": "Membership system with free tier quotas",
+      "description": "As a product owner, I need a membership system that limits free users and unlocks Pro features.",
+      "acceptanceCriteria": [
+        "subscriptions table: id (UUID PK), user_id (FK unique), plan (free/pro), status (active/expired/cancelled), started_at, expires_at, timestamps",
+        "New users default to free plan with active status",
+        "Redis keys track daily quotas: quota:food_record:{user_id}:{yyyyMMdd} and quota:chat:{user_id}:{yyyyMMdd} with TTL to next midnight",
+        "Free tier limits: 3 food records/day, 1 AI chat/day, 3 days history, basic daily report only",
+        "Pro tier: unlimited records, 20 chats/day, unlimited history, full reports, weekly reports",
+        "Permission checking middleware/service rejects requests exceeding free quota with code 42901",
+        "GET /api/v1/subscription/status returns current plan, quotas used/remaining, expires_at",
+        "History endpoint enforces 3-day window for free users",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 6,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-007",
+      "title": "WeChat Pay integration",
+      "description": "As a user, I want to subscribe to Pro via WeChat Pay to unlock premium features.",
+      "acceptanceCriteria": [
+        "payment_orders table: id (UUID PK), user_id (FK), order_no (unique), plan, amount_cents, status (pending/paid/cancelled/refunded), wx_prepay_id, wx_transaction_id, paid_at, timestamps",
+        "POST /api/v1/payment/create-order accepts plan param, creates order, calls WeChat Pay JSAPI, returns prepay info for mini-program",
+        "POST /api/v1/payment/wechat-notify handles WeChat payment callback: verifies signature, updates order status to paid, activates/extends subscription",
+        "Payment callback is idempotent — duplicate notifications do not double-extend subscription",
+        "Order amount always read from server-side order record, never from client request",
+        "Order status follows legal state machine: pending→paid, pending→cancelled, paid→refunded",
+        "GET /api/v1/payment/orders/{order_no} returns order status",
+        "Pro plan pricing: monthly ¥19.9, yearly ¥99",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 7,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-008",
+      "title": "Mini-program foundation with homepage and onboarding",
+      "description": "As a new user, I want to open the mini-program, set my health goal, and see my diet dashboard.",
+      "acceptanceCriteria": [
+        "WeChat mini-program project initialized with native framework",
+        "pages/index: homepage shows today's health score (or prompt to record first meal), quick record input box, today's meal status cards (breakfast/lunch/dinner/snack), today's suggestion text",
+        "pages/onboarding: goal selection screen with 4 options (减脂/增肌/维持体重/改善健康), basic info form (gender, age, height, weight), optional allergies and preferences",
+        "WeChat login flow: wx.login() gets code, calls POST /api/v1/auth/wechat-login, stores JWT token locally",
+        "New users are routed to onboarding before homepage",
+        "Returning users skip onboarding and land on homepage",
+        "Tab bar: 首页 / 记录 / 报告 / 我的",
+        "All nutrition data displays show “估算” (estimate) label",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 8,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-009",
+      "title": "Mini-program food record flow",
+      "description": "As a user, I want to record a meal by typing a description and see instant AI feedback.",
+      "acceptanceCriteria": [
+        "pages/record: text input field with placeholder “说句话记录饮食...”, meal type selector (早餐/午餐/晚餐/加餐), submit button",
+        "After submitting, shows loading state with “AI 正在分析...” animation while waiting for API response",
+        "On success, displays result card: meal type label, parsed foods list with estimated calories per item, total nutrition summary, AI feedback (summary + suggestion)",
+        "Each recorded food shows name, estimated amount, and estimated calories",
+        "pages/record-detail: tapping a record shows full detail including nutrition breakdown, AI confidence score, raw input text, and edit/delete actions",
+        "Homepage today's meal cards update after each new record",
+        "Free user sees remaining daily record count; shows upgrade prompt when quota reached",
+        "Error handling: network errors show retry button, AI timeout shows “已记录原文，稍后补充分析” message",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 9,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-010",
+      "title": "Mini-program daily summary page",
+      "description": "As a user, I want to view my daily diet summary with nutrition score and personalized suggestions.",
+      "acceptanceCriteria": [
+        "pages/daily-report: displays report_date, diet health score (0-100) with visual indicator, score change from yesterday",
+        "Meal summary section: each meal (breakfast/lunch/dinner/snack) with items listed and quick assessment",
+        "Nutrition overview: calories/protein/carbs/fat actual vs target with visual comparison bars",
+        "Highlights section: positive feedback items with encouraging tone",
+        "Concerns section: areas needing attention, each followed by an actionable tip",
+        "Tomorrow tip: one concrete suggestion for next day",
+        "Empty state when no records exist: prompt to record first meal",
+        "Pull-to-refresh triggers on-demand report generation via POST /api/v1/reports/daily/generate",
+        "Free users see basic summary with Pro upgrade prompt for full report",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 10,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-011",
+      "title": "Subscription page UI with Pro feature gating",
+      "description": "As a user, I want to see subscription plans, upgrade to Pro, and experience gated premium features in the UI.",
+      "acceptanceCriteria": [
+        "pages/subscription: shows current plan status, two plan cards (monthly ¥19.9, yearly ¥99 with savings badge), feature comparison table (free vs Pro)",
+        "Tap upgrade button: calls POST /api/v1/payment/create-order, triggers wx.requestPayment() with prepay info",
+        "Payment success: shows success animation, updates plan status, unlocks Pro features immediately",
+        "Payment failure/cancel: shows appropriate message, does not change plan status",
+        "Pro feature gating in UI: weekly report page shows lock icon and upgrade prompt for free users; AI chat page shows remaining free quota and upgrade button; history list limits free users to 3 days with upgrade prompt",
+        "Behavior-triggered paywalls: after 3rd day of consecutive recording show “3天诊断已生成，开通 Pro 查看”; when viewing weekly report gateway; when free chat quota exhausted",
+        "pages/profile shows current plan badge (free/Pro) and subscription management",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 11,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-012",
+      "title": "3-day trend diagnosis",
+      "description": "As a user, I want to see diet trend insights after 3 consecutive days of recording.",
+      "acceptanceCriteria": [
+        "GET /api/v1/reports/diagnosis/three-days endpoint: aggregates last 3 days of food records, calls AI to generate trend diagnosis",
+        "AI prompt analyzes: nutrition trend (calories/protein/carbs/fat over 3 days), meal regularity, common food patterns, top concern, top improvement area",
+        "Response includes: three_day_score, trends array (metric/current/direction/assessment), good_signs, warning_signs, core_insight, actionable_suggestions",
+        "Free users get preview with one insight and upgrade prompt; Pro users get full diagnosis",
+        "pages/three-day-report: displays diagnosis with trend summary, good signs with green indicators, warning signs with yellow indicators, core insight text, 2-3 actionable suggestions",
+        "Requires at least 3 days with records; shows “记录满3天后解锁” prompt if insufficient data",
+        "Entry point on homepage appears after recording on day 3+",
+        "3-day diagnosis is the primary paid conversion trigger — CTA is prominent but not blocking",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 12,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-013",
+      "title": "Weekly report with mini-program page",
+      "description": "As a Pro user, I want a comprehensive weekly diet report to track my progress and get improvement suggestions.",
+      "acceptanceCriteria": [
+        "weekly_reports table: id (UUID PK), user_id (FK), week_start, week_end, score, content (JSONB), markdown (TEXT), is_pro_only (default true), timestamps, UNIQUE(user_id, week_start)",
+        "APScheduler job runs every Sunday at 20:00 to generate weekly reports for Pro users with activity",
+        "AI prompt generates weekly analysis: weekly_score, weekly_score_change, trends (metric/current/last_week/direction/assessment), good_habits (habit/detail/encourage), bad_habits (habit/detail/suggestion), core_insight, next_week_suggestions, recommended_recipes",
+        "GET /api/v1/reports/weekly/current returns current week report; requires Pro subscription (code 40301 if not Pro)",
+        "GET /api/v1/reports/weekly?week_start=YYYY-MM-DD returns specific week report",
+        "Redis lock prevents duplicate generation per user per week",
+        "pages/weekly-report: displays period dates, weekly score with change indicator, trend section with up/down arrows, highlights (good habits), concerns (bad habits with suggestions), core insight, next week suggestions (numbered list), recommended recipes with reasons",
+        "Free users see locked preview with Pro upgrade CTA",
+        "Share button generates report image for social sharing (WeChat canvas)",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 13,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-014",
+      "title": "AI diet chat (Q&A)",
+      "description": "As a user, I want to ask the AI coach questions about my diet and get contextual answers.",
+      "acceptanceCriteria": [
+        "POST /api/v1/ai/chat accepts question text, injects today's food records and user profile into context, calls AI with chat prompt, returns answer",
+        "AI chat prompt includes: user profile (goal, preferences), today's records summary, last 3 days brief, constraints (no medical advice, no extreme dieting, encouraging tone)",
+        "Chat response includes: answer text, related_to_today (boolean), disclaimer if health-related",
+        "Free users limited to 1 chat/day; Pro users get 20 chats/day; quota checked via Redis",
+        "pages/chat: chat-style UI with message bubbles, input field at bottom, send button",
+        "Chat history displayed in conversation format (at least in-memory for current session)",
+        "Suggested questions shown as quick-tap chips: “我今天蛋白质吃够了吗？”, “晚上吃什么比较健康？”, “帮我看看最近的碳水摄入”",
+        "Loading state shows “小谷正在思考...” with animation",
+        "Error state: “小谷暂时无法回答，请稍后再试”",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
+      ],
+      "priority": 14,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-015",
+      "title": "Notifications and fixed reminders",
+      "description": "As a user, I want to receive meal recording reminders and daily report notifications via WeChat subscribe message.",
+      "acceptanceCriteria": [
+        "notification_logs table: id (UUID PK), user_id (FK), channel (wechat), type (daily_summary/record_reminder/weekly_report), title, content, is_read, created_at",
+        "APScheduler jobs: record_reminder at 12:00 and 18:00 daily, daily_report_ready at 21:05 daily, weekly_report_ready at Sunday 20:05",
+        "Reminder logic: only sends to users who haven't recorded lunch (12:00 check) or haven't recorded dinner (18:00 check)",
+        "WeChat subscribe message integration: users must subscribe to message template first (triggered on relevant actions)",
+        "Notification preferences: GET/PUT /api/v1/me/notification-settings with toggles for each notification type",
+        "Reminder content is friendly and non-judgmental: “🍽️ 午餐吃了什么？说句话记录一下吧～”",
+        "Maximum 2 notifications per user per day to avoid spam",
+        "Notification sending failures are logged but do not break the job",
+        "Typecheck passes",
+        "Tests pass"
+      ],
+      "priority": 15,
+      "passes": false,
+      "notes": ""
+    }
+  ]
+}
