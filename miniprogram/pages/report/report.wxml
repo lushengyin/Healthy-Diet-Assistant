@@ -1,0 +1,101 @@
+<view class="container">
+  <!-- Report Card (when available) -->
+  <view wx:if="{{report}}" class="report-content">
+    <!-- Date & Score -->
+    <view class="report-header card">
+      <text class="report-date">{{reportDate}}</text>
+      <view class="score-display">
+        <view class="score-ring">
+          <view class="score-ring-inner">
+            <text class="score-value">{{report.score || '--'}}</text>
+            <text class="score-label">健康分</text>
+          </view>
+        </view>
+      </view>
+      <text class="greeting-text">{{report.summary?.greeting || ''}}</text>
+    </view>
+
+    <!-- Meal Summary -->
+    <view wx:if="{{report.summary?.meal_summary}}" class="card">
+      <text class="section-title">饮食概览</text>
+      <text class="meal-summary-text">{{report.summary.meal_summary}}</text>
+    </view>
+
+    <!-- Nutrition -->
+    <view wx:if="{{report.nutrition}}" class="card">
+      <text class="section-title">营养摄入<text class="estimate-badge">估算</text></text>
+      <view class="nutrition-list">
+        <view class="nutrition-item">
+          <text class="nutrition-label">热量</text>
+          <view class="nutrition-bar-container">
+            <view class="nutrition-bar" style="width: {{nutritionPercent.calories || 0}}%"></view>
+          </view>
+          <text class="nutrition-value">{{report.nutrition.calories_actual || 0}} / {{report.nutrition.calories_target || '--'}} kcal</text>
+        </view>
+        <view class="nutrition-item">
+          <text class="nutrition-label">蛋白质</text>
+          <view class="nutrition-bar-container">
+            <view class="nutrition-bar protein" style="width: {{nutritionPercent.protein || 0}}%"></view>
+          </view>
+          <text class="nutrition-value">{{report.nutrition.protein_actual || 0}} / {{report.nutrition.protein_target || '--'}} g</text>
+        </view>
+        <view class="nutrition-item">
+          <text class="nutrition-label">碳水</text>
+          <view class="nutrition-bar-container">
+            <view class="nutrition-bar carbs" style="width: {{nutritionPercent.carbs || 0}}%"></view>
+          </view>
+          <text class="nutrition-value">{{report.nutrition.carbs_actual || 0}} / {{report.nutrition.carbs_target || '--'}} g</text>
+        </view>
+        <view class="nutrition-item">
+          <text class="nutrition-label">脂肪</text>
+          <view class="nutrition-bar-container">
+            <view class="nutrition-bar fat" style="width: {{nutritionPercent.fat || 0}}%"></view>
+          </view>
+          <text class="nutrition-value">{{report.nutrition.fat_actual || 0}} / {{report.nutrition.fat_target || '--'}} g</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- Highlights (only visible for Pro users) -->
+    <view wx:if="{{report.highlights && report.highlights.length > 0}}" class="card">
+      <text class="section-title">✨ 亮点</text>
+      <view wx:for="{{report.highlights}}" wx:key="*this" class="highlight-item">
+        <text class="highlight-dot">•</text>
+        <text>{{item}}</text>
+      </view>
+    </view>
+
+    <!-- Concerns -->
+    <view wx:if="{{report.concerns && report.concerns.length > 0}}" class="card">
+      <text class="section-title">⚠️ 需要关注</text>
+      <view wx:for="{{report.concerns}}" wx:key="*this" class="concern-item">
+        <text class="concern-dot">•</text>
+        <text>{{item}}</text>
+      </view>
+    </view>
+
+    <!-- Generate Button -->
+    <view class="generate-section">
+      <button class="btn-outline" bindtap="generateReport" disabled="{{generating}}">
+        {{generating ? '生成中...' : '重新生成报告'}}
+      </button>
+    </view>
+  </view>
+
+  <!-- Empty State -->
+  <view wx:else class="empty-state">
+    <text class="empty-state-icon">📊</text>
+    <text class="empty-state-text">今日报告还未生成</text>
+    <text class="empty-state-hint">每天21:00自动生成，也可以手动生成</text>
+    <button class="btn-primary" bindtap="generateReport" disabled="{{generating}}" style="margin-top: 40rpx; width: 400rpx;">
+      {{generating ? 'AI 正在生成...' : '生成今日报告'}}
+    </button>
+  </view>
+
+  <!-- Pro Upgrade Prompt -->
+  <view wx:if="{{isFree}}" class="card upgrade-card">
+    <text class="upgrade-title">🔒 升级Pro解锁完整报告</text>
+    <text class="upgrade-desc">Pro会员可查看详细营养分析、亮点和改善建议</text>
+    <button class="btn-primary" bindtap="goSubscription" style="margin-top: 16rpx;">查看会员方案</button>
+  </view>
+</view>

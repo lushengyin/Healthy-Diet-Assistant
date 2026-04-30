@@ -1,0 +1,212 @@
+.container {
+  min-height: 100vh;
+  padding-bottom: 40rpx;
+  background: var(--color-bg);
+}
+
+/* Progress Bar */
+.progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6rpx;
+  background: var(--color-border);
+  z-index: 10;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--color-primary);
+  transition: width 0.3s ease;
+}
+
+/* Step Header */
+.step-header {
+  padding: 60rpx 48rpx 32rpx;
+  text-align: center;
+}
+
+.step-title {
+  display: block;
+  font-size: var(--font-xl);
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 12rpx;
+}
+
+.step-desc {
+  font-size: var(--font-sm);
+  color: var(--color-text-hint);
+}
+
+/* Goal Cards */
+.goal-list {
+  padding: 0 24rpx;
+}
+
+.goal-card {
+  display: flex;
+  align-items: center;
+  background: var(--color-card);
+  border-radius: var(--radius-md);
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+  box-shadow: var(--shadow-card);
+  border: 3rpx solid transparent;
+  transition: all 0.2s;
+}
+
+.goal-card--active {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+.goal-icon {
+  font-size: 48rpx;
+  margin-right: 20rpx;
+}
+
+.goal-info {
+  flex: 1;
+}
+
+.goal-label {
+  display: block;
+  font-size: var(--font-lg);
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 4rpx;
+}
+
+.goal-desc {
+  font-size: var(--font-xs);
+  color: var(--color-text-hint);
+}
+
+.goal-check {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.next-btn {
+  margin: 32rpx 24rpx;
+}
+
+/* Form */
+.form-group {
+  margin: 24rpx 24rpx;
+}
+
+.form-label {
+  display: block;
+  font-size: var(--font-sm);
+  font-weight: 500;
+  color: var(--color-text);
+  margin-bottom: 12rpx;
+}
+
+.form-input {
+  background: var(--color-card);
+  border-radius: var(--radius-sm);
+  padding: 20rpx 24rpx;
+  font-size: var(--font-md);
+  border: 2rpx solid var(--color-border);
+}
+
+.form-picker {
+  background: var(--color-card);
+  border-radius: var(--radius-sm);
+  padding: 20rpx 24rpx;
+  font-size: var(--font-md);
+  border: 2rpx solid var(--color-border);
+  color: var(--color-text);
+}
+
+.form-textarea {
+  background: var(--color-card);
+  border-radius: var(--radius-sm);
+  padding: 20rpx 24rpx;
+  font-size: var(--font-md);
+  border: 2rpx solid var(--color-border);
+  width: 100%;
+  min-height: 160rpx;
+  box-sizing: border-box;
+}
+
+.char-count {
+  font-size: var(--font-xs);
+  color: var(--color-text-hint);
+  text-align: right;
+  margin-top: 8rpx;
+}
+
+/* Gender */
+.gender-select {
+  display: flex;
+  gap: 16rpx;
+}
+
+.gender-option {
+  flex: 1;
+  text-align: center;
+  padding: 24rpx;
+  background: var(--color-card);
+  border-radius: var(--radius-sm);
+  border: 2rpx solid var(--color-border);
+  font-size: var(--font-md);
+}
+
+.gender-option.active {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+/* Button Row */
+.btn-row {
+  display: flex;
+  gap: 16rpx;
+  margin: 32rpx 24rpx;
+}
+
+.prev-btn {
+  flex: 1;
+  margin: 0;
+}
+
+.next-btn {
+  flex: 1;
+  margin: 0;
+}
+
+/* Tags */
+.tag-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.tag {
+  padding: 12rpx 24rpx;
+  background: var(--color-card);
+  border-radius: var(--radius-lg);
+  border: 2rpx solid var(--color-border);
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  transition: all 0.2s;
+}
+
+.tag--active {
+  background: var(--color-primary-light);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}

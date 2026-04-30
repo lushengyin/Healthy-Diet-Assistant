@@ -160,8 +160,8 @@
         "Verify in browser using dev-browser skill"
       ],
       "priority": 8,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "WeChat mini-program foundation created — app.js/json/wxss scaffold, onboarding page (3-step: goal/basic info/allergies-preferences), homepage (greeting, score ring, quick record + meal type selector, meal status cards, suggestion, failed record indicator), records/report/profile placeholder pages, API utility with JWT auth, auth module with wx.login flow, tab bar with 4 tabs, config with goals/meal types/allergies/activity levels. New users routed to onboarding, returning users skip to homepage. All nutrition data displays '估算' label. Placeholder tab bar icons generated. Backend typecheck (mypy strict) and lint (ruff) pass."
     },
     {
       "id": "US-009",

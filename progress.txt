@@ -96,4 +96,30 @@
   - WeChat Pay JSAPI requires the payer's `openid` — endpoint validates `current_user.wx_openid` is not None before creating order
   - The `scalar_one_or_none()` method on SQLAlchemy Result is synchronous — mock DB sessions should use `MagicMock` (not `AsyncMock`) for result objects, but the `execute()` itself is async
   - When testing endpoints that use `DBSession` without the full `override_deps_*` fixture, a separate `override_db_only` fixture is needed to prevent real DB connections
+- WeChat mini-program project uses native framework (not Taro/uni-app) — each page has .js, .json, .wxml, .wxss files
+- Mini-program pages use `Page({})` constructor, app uses `App({})`, API calls use `wx.request()` wrapped in Promises
+- WXSS uses `rpx` units (responsive pixels, 750rpx = screen width) — never use `px`
+- Mini-program tab bar icons require actual PNG files at paths listed in app.json — create placeholder colored squares during development
+- JWT tokens stored via `wx.setStorageSync()` and auto-attached in API request wrapper via `Authorization: Bearer` header
+- WeChat login flow: `wx.login()` → get code → `POST /api/v1/auth/wechat-login` → store token → check profile → route
+- Custom data attributes in WXML use `data-*` prefix; accessed in event handlers via `e.currentTarget.dataset.*`
+- Mini-program app lifecycle: `onLaunch()` for initialization, page lifecycle: `onShow()` for tab visibility, `onLoad()` for first load
+---
+
+## 2026-05-01 - US-008
+- What was implemented: WeChat mini-program foundation — project scaffold with app.js/json/wxss, onboarding page with 3-step flow (goal selection → basic info → allergies/preferences), homepage with time-based greeting, score ring display, quick record input with meal type selector, 4 meal status cards (breakfast/lunch/dinner/snack), AI suggestion card, failed record indicator, records page with meal type tabs and parsed food display, report page with score/nutrition/suggestions and manual generation, profile page with user info/plan badge/quota bars/menu, utility modules for API calls (auto-JWT, error handling) and auth (wx.login flow, session validation), config with goals/meal types/allergies/activity levels, placeholder tab bar icons.
+- Files changed: miniprogram/app.js, app.json, app.wxss, project.config.json, sitemap.json (new); miniprogram/utils/config.js, api.js, auth.js (new); miniprogram/pages/index/index.{js,json,wxml,wxss} (new); miniprogram/pages/onboarding/onboarding.{js,json,wxml,wxss} (new); miniprogram/pages/records/records.{js,json,wxml,wxss} (new); miniprogram/pages/report/report.{js,json,wxml,wxss} (new); miniprogram/pages/profile/profile.{js,json,wxml,wxss} (new); miniprogram/images/tab-*.png (8 placeholder icons, new); prd.json (US-008 passes: true)
+- **Learnings for future iterations:**
+  - Backend API response for `GET /api/v1/food-records/today` returns `{meals: {breakfast: [...], lunch: [...], ...}}` — meals key groups records by meal_type
+  - FoodRecordResponse includes `feedback: {summary, suggestion} | null` — check for null before accessing
+  - The `GET /api/v1/me` endpoint returns `{nickname, avatar_url, profile: {...}}` — profile is nested
+  - `GET /api/v1/subscription/status` returns `{plan, quotas: {food_record: {used, limit, remaining}, chat: {used, limit, remaining}}}`
+  - WeChat mini-program tab bar icon paths must resolve to actual PNG files — created placeholder colored squares
+  - WXSS uses `rpx` units (750rpx = screen width) — the CSS `var()` syntax works in WXSS for design tokens
+  - Mini-program input `bindconfirm` triggers on keyboard "send/done" action; `bindinput` fires on each keystroke
+  - `wx.switchTab()` only works for tab bar pages; use `wx.redirectTo()` for non-tab pages
+  - Page `onShow()` fires every time the tab is switched to — ideal for data refresh
+  - The `wx:if` directive removes elements from DOM; `hidden` just toggles visibility — use `wx:if` for conditional sections
+  - The mini-program is JavaScript (not TypeScript) — no formal typecheck for frontend code; backend typecheck (mypy strict) remains the quality gate
+  - Manual browser verification needed — we don't have browser testing tools configured. Use WeChat DevTools to preview the mini-program.
 ---

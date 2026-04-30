@@ -1,0 +1,108 @@
+<view class="container">
+  <!-- Greeting & Score Header -->
+  <view class="header">
+    <view class="greeting">
+      <text class="greeting-text">{{greeting}}</text>
+      <text class="greeting-sub">{{greetingSub}}</text>
+    </view>
+    <view class="score-area" wx:if="{{hasData}}">
+      <view class="score-ring" style="background: conic-gradient(#4CAF50 {{score * 3.6}}deg, #eee {{score * 3.6}}deg)">
+        <view class="score-ring-inner">
+          <text class="score-value">{{score || '--'}}</text>
+          <text class="score-label">健康分</text>
+        </view>
+      </view>
+    </view>
+    <view class="score-area" wx:else>
+      <view class="score-empty">
+        <text class="score-empty-icon">📝</text>
+        <text class="score-empty-text">记录第一餐\n开始追踪饮食</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Quick Record Input -->
+  <view class="quick-record">
+    <view class="quick-record-input">
+      <input
+        placeholder="说句话记录饮食..."
+        value="{{inputText}}"
+        bindinput="onInputChange"
+        bindconfirm="submitRecord"
+        confirm-type="send"
+      />
+      <view
+        class="send-btn {{inputText ? '' : 'disabled'}}"
+        bindtap="submitRecord"
+      >
+        <text>↑</text>
+      </view>
+    </view>
+    <view class="meal-type-selector">
+      <view
+        wx:for="{{mealTypes}}"
+        wx:key="value"
+        class="meal-type-tag {{selectedMealType === item.value ? 'active' : ''}}"
+        data-type="{{item.value}}"
+        bindtap="selectMealType"
+      >
+        {{item.icon}} {{item.label}}
+      </view>
+    </view>
+  </view>
+
+  <!-- Today's Meal Status Cards -->
+  <view class="section-header">
+    <text class="section-title">今日饮食</text>
+    <text class="section-date">{{todayDate}}</text>
+  </view>
+
+  <view class="meal-cards-row">
+    <view
+      wx:for="{{mealStatus}}"
+      wx:key="type"
+      class="meal-card"
+      bindtap="onMealCardTap"
+      data-type="{{item.type}}"
+    >
+      <text class="meal-card-icon">{{item.icon}}</text>
+      <text class="meal-card-label">{{item.label}}</text>
+      <view wx:if="{{item.hasData}}">
+        <text class="meal-card-cal">{{item.totalCal}}<text class="estimate-badge">估算</text></text>
+        <text class="meal-card-items">{{item.count}}项记录</text>
+      </view>
+      <view wx:else>
+        <text class="meal-card-empty">未记录</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Loading State -->
+  <view wx:if="{{loading}}" class="loading-container">
+    <text>AI 正在分析...</text>
+  </view>
+
+  <!-- Today's Suggestions -->
+  <view wx:if="{{suggestion}}" class="card suggestion-card">
+    <view class="suggestion-header">
+      <text class="suggestion-icon">💡</text>
+      <text class="suggestion-title">今日建议</text>
+    </view>
+    <text class="suggestion-text">{{suggestion}}</text>
+  </view>
+
+  <!-- No Data State -->
+  <view wx:if="{{!hasData && !loading}}" class="empty-state">
+    <text class="empty-state-icon">🍽️</text>
+    <text class="empty-state-text">今天还没有记录饮食</text>
+    <text class="empty-state-hint">在上方输入框说句话，开始记录吧！</text>
+  </view>
+
+  <!-- Failed Record Indicator -->
+  <view wx:if="{{failedRecords.length > 0}}" class="card failed-card">
+    <text class="failed-title">以下记录分析超时，已保存原文</text>
+    <view wx:for="{{failedRecords}}" wx:key="id" class="failed-item">
+      <text class="failed-text">{{item.raw_text}}</text>
+    </view>
+  </view>
+</view>

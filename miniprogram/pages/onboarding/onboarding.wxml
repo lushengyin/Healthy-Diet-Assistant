@@ -1,0 +1,167 @@
+<view class="container">
+  <!-- Step 1: Goal Selection -->
+  <view class="step" wx:if="{{step === 1}}">
+    <view class="step-header">
+      <text class="step-title">你的目标是什么？</text>
+      <text class="step-desc">小谷会根据你的目标提供个性化建议</text>
+    </view>
+
+    <view class="goal-list">
+      <view
+        wx:for="{{goals}}"
+        wx:key="value"
+        class="goal-card {{selectedGoal === item.value ? 'goal-card--active' : ''}}"
+        data-goal="{{item.value}}"
+        bindtap="selectGoal"
+      >
+        <text class="goal-icon">{{item.icon}}</text>
+        <view class="goal-info">
+          <text class="goal-label">{{item.label}}</text>
+          <text class="goal-desc">{{item.desc}}</text>
+        </view>
+        <view wx:if="{{selectedGoal === item.value}}" class="goal-check">✓</view>
+      </view>
+    </view>
+
+    <button class="btn-primary next-btn" bindtap="nextStep" disabled="{{!selectedGoal}}">
+      下一步
+    </button>
+  </view>
+
+  <!-- Step 2: Basic Info -->
+  <view class="step" wx:if="{{step === 2}}">
+    <view class="step-header">
+      <text class="step-title">填写基本信息</text>
+      <text class="step-desc">用于更准确地计算营养建议</text>
+    </view>
+
+    <view class="form-group">
+      <text class="form-label">性别</text>
+      <view class="gender-select">
+        <view
+          class="gender-option {{form.gender === 'male' ? 'active' : ''}}"
+          data-gender="male"
+          bindtap="selectGender"
+        >
+          <text>👨 男</text>
+        </view>
+        <view
+          class="gender-option {{form.gender === 'female' ? 'active' : ''}}"
+          data-gender="female"
+          bindtap="selectGender"
+        >
+          <text>👩 女</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="form-group">
+      <text class="form-label">年龄</text>
+      <input
+        class="form-input"
+        type="number"
+        placeholder="请输入年龄"
+        value="{{form.age}}"
+        bindinput="onFieldChange"
+        data-field="age"
+      />
+    </view>
+
+    <view class="form-group">
+      <text class="form-label">身高 (cm)</text>
+      <input
+        class="form-input"
+        type="digit"
+        placeholder="请输入身高"
+        value="{{form.height_cm}}"
+        bindinput="onFieldChange"
+        data-field="height_cm"
+      />
+    </view>
+
+    <view class="form-group">
+      <text class="form-label">体重 (kg)</text>
+      <input
+        class="form-input"
+        type="digit"
+        placeholder="请输入体重"
+        value="{{form.weight_kg}}"
+        bindinput="onFieldChange"
+        data-field="weight_kg"
+      />
+    </view>
+
+    <view class="form-group">
+      <text class="form-label">活动水平</text>
+      <picker
+        mode="selector"
+        range="{{activityLabels}}"
+        value="{{activityIndex}}"
+        bindchange="onActivityChange"
+      >
+        <view class="form-picker">
+          {{activityLabels[activityIndex] || '请选择活动水平'}}
+        </view>
+      </picker>
+    </view>
+
+    <view class="btn-row">
+      <button class="btn-outline prev-btn" bindtap="prevStep">上一步</button>
+      <button class="btn-primary next-btn" bindtap="nextStep" disabled="{{!isBasicInfoValid}}">
+        下一步
+      </button>
+    </view>
+  </view>
+
+  <!-- Step 3: Allergies & Preferences -->
+  <view class="step" wx:if="{{step === 3}}">
+    <view class="step-header">
+      <text class="step-title">饮食偏好（可选）</text>
+      <text class="step-desc">帮助我们更好地为你定制建议</text>
+    </view>
+
+    <view class="form-group">
+      <text class="form-label">过敏食物</text>
+      <view class="tag-grid">
+        <view
+          wx:for="{{allergies}}"
+          wx:key="*this"
+          class="tag {{utils.arrayIncludes(form.selectedAllergies, item) ? 'tag--active' : ''}}"
+          data-allergy="{{item}}"
+          bindtap="toggleAllergy"
+        >
+          {{item}}
+        </view>
+      </view>
+    </view>
+
+    <view class="form-group">
+      <text class="form-label">饮食偏好或备注</text>
+      <textarea
+        class="form-textarea"
+        placeholder="例如：不吃辣、偏爱清淡、低碳饮食..."
+        value="{{form.preferences}}"
+        bindinput="onFieldChange"
+        data-field="preferences"
+        maxlength="200"
+      />
+      <text class="char-count">{{form.preferences.length || 0}}/200</text>
+    </view>
+
+    <view class="btn-row">
+      <button class="btn-outline prev-btn" bindtap="prevStep">上一步</button>
+      <button
+        class="btn-primary next-btn"
+        bindtap="submitProfile"
+        disabled="{{submitting}}"
+      >
+        {{submitting ? '保存中...' : '完成设置'}}
+      </button>
+    </view>
+  </view>
+
+  <!-- Progress bar -->
+  <view class="progress-bar">
+    <view class="progress-fill" style="width: {{step / 3 * 100}}%"></view>
+  </view>
+</view>

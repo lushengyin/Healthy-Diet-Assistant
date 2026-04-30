@@ -1,0 +1,77 @@
+<view class="container">
+  <!-- User Info Header -->
+  <view class="profile-header">
+    <view class="avatar">
+      <text wx:if="{{userInfo.avatar_url}}">{{userInfo.avatar_url}}</text>
+      <text wx:else class="avatar-placeholder">😊</text>
+    </view>
+    <view class="user-details">
+      <view class="user-name-row">
+        <text class="user-name">{{userInfo.nickname || '健康达人'}}</text>
+        <view class="plan-badge {{plan}}">
+          <text>{{plan === 'pro' ? 'Pro' : '免费版'}}</text>
+        </view>
+      </view>
+      <text class="user-goal" wx:if="{{profile.goal}}">{{goalLabel}}</text>
+    </view>
+  </view>
+
+  <!-- Subscription Card -->
+  <view class="card subscription-card">
+    <view class="sub-info">
+      <text class="sub-title">当前会员</text>
+      <view class="sub-plan">
+        <text class="sub-plan-name">{{plan === 'pro' ? 'Pro 会员' : '免费版'}}</text>
+        <text wx:if="{{plan === 'pro' && expiresAt}}" class="sub-expires">{{expiresAt}} 到期</text>
+      </view>
+    </view>
+    <button wx:if="{{plan === 'free'}}" class="btn-primary" bindtap="goSubscription" style="margin: 0; padding: 16rpx 32rpx; font-size: var(--font-sm);">
+      升级 Pro
+    </button>
+  </view>
+
+  <!-- Quota Info (Free users) -->
+  <view wx:if="{{plan === 'free' && quotas}}" class="card">
+    <text class="section-title">今日使用情况</text>
+    <view class="quota-list">
+      <view class="quota-item">
+        <text class="quota-label">饮食记录</text>
+        <view class="quota-bar-container">
+          <view class="quota-bar {{quotas.food_record.remaining === 0 ? 'full' : ''}}" style="width: {{quotas.food_record.percent || 0}}%"></view>
+        </view>
+        <text class="quota-value">{{quotas.food_record.used || 0}}/{{quotas.food_record.limit || 3}}</text>
+      </view>
+      <view class="quota-item">
+        <text class="quota-label">AI 对话</text>
+        <view class="quota-bar-container">
+          <view class="quota-bar {{quotas.chat.remaining === 0 ? 'full' : ''}}" style="width: {{quotas.chat.percent || 0}}%"></view>
+        </view>
+        <text class="quota-value">{{quotas.chat.used || 0}}/{{quotas.chat.limit || 1}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Menu List -->
+  <view class="menu-list">
+    <view class="menu-item" bindtap="goEditProfile">
+      <text class="menu-icon">👤</text>
+      <text class="menu-label">编辑个人资料</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="goSubscription">
+      <text class="menu-icon">💎</text>
+      <text class="menu-label">会员中心</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="goAbout">
+      <text class="menu-icon">ℹ️</text>
+      <text class="menu-label">关于小谷</text>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- Logout -->
+  <view class="logout-section">
+    <button class="btn-outline logout-btn" bindtap="handleLogout">退出登录</button>
+  </view>
+</view>

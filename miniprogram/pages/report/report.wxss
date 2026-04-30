@@ -1,0 +1,132 @@
+/* Report Header */
+.report-header {
+  text-align: center;
+}
+
+.report-date {
+  font-size: var(--font-sm);
+  color: var(--color-text-hint);
+  margin-bottom: 16rpx;
+}
+
+.score-display {
+  display: flex;
+  justify-content: center;
+  margin: 16rpx 0;
+}
+
+.greeting-text {
+  font-size: var(--font-md);
+  color: var(--color-text-secondary);
+  margin-top: 16rpx;
+}
+
+.meal-summary-text {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+/* Nutrition */
+.nutrition-list {
+  margin-top: 16rpx;
+}
+
+.nutrition-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16rpx;
+  gap: 16rpx;
+}
+
+.nutrition-item:last-child {
+  margin-bottom: 0;
+}
+
+.nutrition-label {
+  width: 80rpx;
+  font-size: var(--font-sm);
+  color: var(--color-text);
+  flex-shrink: 0;
+}
+
+.nutrition-bar-container {
+  flex: 1;
+  height: 12rpx;
+  background: var(--color-border);
+  border-radius: 6rpx;
+  overflow: hidden;
+}
+
+.nutrition-bar {
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: 6rpx;
+  transition: width 0.3s;
+}
+
+.nutrition-bar.protein {
+  background: #2196F3;
+}
+
+.nutrition-bar.carbs {
+  background: #FF9800;
+}
+
+.nutrition-bar.fat {
+  background: #9C27B0;
+}
+
+.nutrition-value {
+  width: 160rpx;
+  font-size: var(--font-xs);
+  color: var(--color-text-hint);
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* Highlights & Concerns */
+.highlight-item,
+.concern-item {
+  display: flex;
+  padding: 8rpx 0;
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.highlight-dot {
+  color: var(--color-primary);
+  margin-right: 8rpx;
+}
+
+.concern-dot {
+  color: var(--color-warning);
+  margin-right: 8rpx;
+}
+
+/* Generate */
+.generate-section {
+  padding: 24rpx;
+  text-align: center;
+}
+
+/* Upgrade Card */
+.upgrade-card {
+  background: linear-gradient(135deg, #E8F5E9, #C8E6C9);
+  text-align: center;
+  margin-top: 24rpx;
+}
+
+.upgrade-title {
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--color-text);
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.upgrade-desc {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+}

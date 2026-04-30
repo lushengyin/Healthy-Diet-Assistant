@@ -1,0 +1,131 @@
+/* Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 32rpx 32rpx 16rpx;
+  background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+}
+
+.greeting-text {
+  display: block;
+  font-size: var(--font-xl);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.greeting-sub {
+  display: block;
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  margin-top: 8rpx;
+}
+
+/* Score */
+.score-area {
+  flex-shrink: 0;
+}
+
+.score-empty {
+  text-align: center;
+  padding: 16rpx;
+}
+
+.score-empty-icon {
+  font-size: 48rpx;
+  display: block;
+}
+
+.score-empty-text {
+  font-size: var(--font-xs);
+  color: var(--color-text-hint);
+  white-space: pre-line;
+  line-height: 1.5;
+}
+
+/* Section Header */
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx 32rpx 8rpx;
+}
+
+.section-date {
+  font-size: var(--font-xs);
+  color: var(--color-text-hint);
+}
+
+/* Suggestion Card */
+.suggestion-card {
+  margin-top: 8rpx;
+}
+
+.suggestion-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.suggestion-icon {
+  font-size: 32rpx;
+  margin-right: 8rpx;
+}
+
+.suggestion-title {
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.suggestion-text {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+/* Meal card items detail */
+.meal-card-items {
+  display: block;
+  font-size: var(--font-xs);
+  color: var(--color-text-hint);
+  margin-top: 2rpx;
+}
+
+/* Empty state hint */
+.empty-state-hint {
+  font-size: var(--font-xs);
+  color: var(--color-text-hint);
+  margin-top: 8rpx;
+}
+
+/* Failed cards */
+.failed-card {
+  background: #FFF3E0;
+  border: 1rpx solid #FFE0B2;
+}
+
+.failed-title {
+  font-size: var(--font-xs);
+  color: var(--color-warning);
+  margin-bottom: 12rpx;
+}
+
+.failed-item {
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid #FFE0B2;
+}
+
+.failed-item:last-child {
+  border-bottom: none;
+}
+
+.failed-text {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+}
+
+/* Disabled send button */
+.send-btn.disabled {
+  background: #ccc;
+}
