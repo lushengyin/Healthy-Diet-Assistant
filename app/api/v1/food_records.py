@@ -4,10 +4,13 @@ from datetime import date, datetime, timezone
 from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import select, func as sa_func
 
+from app.ai.food_parser import FoodParserService
 from app.core.deps import CurrentUser, DBSession
+from app.models.ai_call_log import AiCallLog
 from app.models.food_record import FoodRecord
 from app.schemas.food_record import (
     FoodRecordCreate,
+    FoodRecordFeedback,
     FoodRecordListResponse,
     FoodRecordResponse,
     FoodRecordsByMealType,
@@ -16,9 +19,38 @@ from app.schemas.food_record import (
 
 router = APIRouter(prefix="/food-records", tags=["food-records"])
 
+food_parser = FoodParserService()
+
 
 def _record_to_response(record: FoodRecord) -> FoodRecordResponse:
-    return FoodRecordResponse.model_validate(record)
+    feedback = None
+    nutrition = record.nutrition
+    if isinstance(nutrition, dict) and "feedback" in nutrition:
+        fb = nutrition["feedback"]
+        if isinstance(fb, dict):
+            feedback = FoodRecordFeedback(
+                summary=str(fb.get("summary", "")),
+                suggestion=str(fb.get("suggestion", "")),
+            )
+    return FoodRecordResponse(
+        id=record.id,
+        user_id=record.user_id,
+        meal_type=record.meal_type,
+        raw_text=record.raw_text,
+        parsed_foods=record.parsed_foods,
+        nutrition=record.nutrition,
+        calories_est=record.calories_est,
+        protein_est=record.protein_est,
+        carbs_est=record.carbs_est,
+        fat_est=record.fat_est,
+        fiber_est=record.fiber_est,
+        health_score=record.health_score,
+        ai_confidence=record.ai_confidence,
+        feedback=feedback,
+        recorded_at=record.recorded_at,
+        created_at=record.created_at,
+        updated_at=record.updated_at,
+    )
 
 
 @router.post("", response_model=FoodRecordResponse, status_code=status.HTTP_201_CREATED)
@@ -33,6 +65,36 @@ async def create_food_record(
         raw_text=body.raw_text,
         recorded_at=body.recorded_at or datetime.now(timezone.utc),
     )
+
+    # Attempt AI parsing
+    parsed = await food_parser.parse(body.raw_text, body.meal_type)
+    if parsed["ai_success"]:
+        record.parsed_foods = parsed["parsed_foods"]
+        record.nutrition = parsed["nutrition"]
+        record.calories_est = parsed["calories_est"]
+        record.protein_est = parsed["protein_est"]
+        record.carbs_est = parsed["carbs_est"]
+        record.fat_est = parsed["fat_est"]
+        record.fiber_est = parsed["fiber_est"]
+        record.ai_confidence = parsed["ai_confidence"]
+
+    # Log the AI call if it was attempted
+    ai_log = parsed.get("ai_log")
+    if isinstance(ai_log, dict):
+        log_entry = AiCallLog(
+            user_id=current_user.id,
+            scene=ai_log.get("scene", "food_parser"),
+            model_name=ai_log.get("model_name", ""),
+            prompt_tokens=ai_log.get("prompt_tokens"),
+            completion_tokens=ai_log.get("completion_tokens"),
+            latency_ms=ai_log.get("latency_ms"),
+            request_payload=ai_log.get("request_payload"),
+            response_payload=ai_log.get("response_payload"),
+            success=bool(ai_log.get("success", False)),
+            error_message=ai_log.get("error_message"),
+        )
+        db.add(log_entry)
+
     db.add(record)
     await db.flush()
     await db.refresh(record)
@@ -86,7 +148,8 @@ async def list_food_records(
 
     if start_date:
         conditions.append(
-            FoodRecord.recorded_at >= datetime.combine(start_date, datetime.min.time(), tzinfo=timezone.utc)
+            FoodRecord.recorded_at
+            >= datetime.combine(start_date, datetime.min.time(), tzinfo=timezone.utc)
         )
     if end_date:
         conditions.append(

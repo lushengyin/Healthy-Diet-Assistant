@@ -1,6 +1,8 @@
 import uuid
 from datetime import datetime
 
+from typing import Any
+
 from sqlalchemy import DateTime, Float, ForeignKey, String, func
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
@@ -17,8 +19,8 @@ class FoodRecord(Base):
     )
     meal_type: Mapped[str] = mapped_column(String(16), nullable=False)
     raw_text: Mapped[str] = mapped_column(String(500), nullable=False)
-    parsed_foods: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
-    nutrition: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
+    parsed_foods: Mapped[Any] = mapped_column(JSONB, nullable=True)
+    nutrition: Mapped[Any] = mapped_column(JSONB, nullable=True)
     calories_est: Mapped[float | None] = mapped_column(Float, nullable=True)
     protein_est: Mapped[float | None] = mapped_column(Float, nullable=True)
     carbs_est: Mapped[float | None] = mapped_column(Float, nullable=True)

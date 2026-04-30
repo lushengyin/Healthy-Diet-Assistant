@@ -80,8 +80,8 @@
         "Tests pass"
       ],
       "priority": 4,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Implemented LLMProvider with OpenAI-compatible API, FoodParserService with prompt + validation + retry + fallback, AiCallLog model + migration, ai_response schemas. Updated POST /api/v1/food-records to trigger AI parsing. 12 new tests, 32 total passing. mypy + ruff clean."
     },
     {
       "id": "US-005",

@@ -7,6 +7,9 @@
 - Use `include = ["app", "app.*"]` in pyproject.toml for setuptools package discovery
 - Use `__all__` in modules that export symbols to satisfy mypy strict mode's `explicit-reexport` check
 - Test fixtures that yield need `Generator[None, None, None]` return type; async generator fixtures need `AsyncGenerator[Type, None]`
+- JSONB columns in models should use `Mapped[Any]` type to avoid invariance issues with `dict[str, object]` vs `dict[str, Any]`
+- When patching module-level service instances in tests, use `patch("full.path.to.module.instance.method")`
+- All new model classes must be registered in `app/models/__init__.py`
 
 ## 2026-05-01 - US-001
 - What was implemented: Initialized FastAPI backend project with full directory structure (api, core, db, models, schemas, services, ai, tasks), PostgreSQL async connection via SQLAlchemy 2.0, Redis connection via hiredis, Alembic with initial empty migration, Docker Compose with app/db/redis services, pydantic-settings for env vars, health check endpoint GET /api/v1/health
@@ -28,4 +31,18 @@
   - `FoodRecordsByMealType` uses grouped by meal_type; consumers can rely on keys: breakfast/lunch/dinner/snack
   - Delete endpoint is hard delete, not soft delete — uses `db.delete(record)`
   - All 10 food_records tests pass with mocked DB session
+---
+
+## 2026-05-01 - US-004
+- What was implemented: AI food parser engine — LLMProvider class with OpenAI-compatible API support, FoodParserService with scene-based prompts + JSON validation + one retry + fallback to raw text, AiCallLog model for logging all AI calls, Alembic migration for ai_call_logs table, AI response Pydantic schemas (FoodParserOutput, ParsedFoodItem, TotalNutrition, AIFeedback), updated POST /api/v1/food-records to trigger AI parsing, API response now includes feedback.summary and feedback.suggestion.
+- Files changed: app/ai/llm_provider.py (new), app/ai/food_parser.py (new), app/schemas/ai_response.py (new), app/models/ai_call_log.py (new), alembic/versions/5d6e7f8g9h0a_add_ai_call_logs.py (new), tests/test_ai_food_parser.py (new), app/api/v1/food_records.py (updated to integrate AI parsing), app/schemas/food_record.py (added FoodRecordFeedback, updated parsed_foods type), app/models/__init__.py (registered AiCallLog), app/models/food_record.py (changed JSONB fields to Any type), alembic/versions/193eba6d28ce_initial.py (fixed pre-existing unused imports)
+- **Learnings for future iterations:**
+  - JSONB columns in SQLAlchemy models should use `Mapped[Any]` to avoid dict invariance issues with mypy (dict[str, object] vs dict[str, Any])
+  - When adding a new model, must register it in `app/models/__init__.py`
+  - Module-level service instances (like `food_parser = FoodParserService()`) can be patched in tests with `patch("app.api.v1.food_records.food_parser.parse")`
+  - Pydantic's `BaseModel.parse_raw` can't be overridden with a different signature — use a different method name
+  - LLMProvider is designed to work with any OpenAI-compatible API; requires LLM_API_KEY and LLM_API_BASE to be set
+  - AI parsing gracefully degrades: not configured → skipped; network error → fallback; validation failure → retry once → fallback
+  - FoodRecordResponse now has explicit `feedback: FoodRecordFeedback | None` field extracted from `nutrition.feedback` JSONB
+  - Test mock return values must match the exact keys expected by the code under test (ai_success, ai_log, etc.)
 ---

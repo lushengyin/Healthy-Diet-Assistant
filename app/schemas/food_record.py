@@ -19,12 +19,17 @@ class FoodRecordUpdate(BaseModel):
     meal_type: MealType | None = None
 
 
+class FoodRecordFeedback(BaseModel):
+    summary: str
+    suggestion: str
+
+
 class FoodRecordResponse(BaseModel):
     id: uuid.UUID
     user_id: uuid.UUID
     meal_type: str
     raw_text: str
-    parsed_foods: dict[str, Any] | None = None
+    parsed_foods: list[dict[str, Any]] | dict[str, Any] | None = None
     nutrition: dict[str, Any] | None = None
     calories_est: float | None = None
     protein_est: float | None = None
@@ -33,6 +38,7 @@ class FoodRecordResponse(BaseModel):
     fiber_est: float | None = None
     health_score: float | None = None
     ai_confidence: float | None = None
+    feedback: FoodRecordFeedback | None = None
     recorded_at: datetime
     created_at: datetime
     updated_at: datetime
