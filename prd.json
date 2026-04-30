@@ -140,8 +140,8 @@
         "Tests pass"
       ],
       "priority": 7,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Implemented PaymentOrder model + Alembic migration, WeChatPayService with API v3 signing (SHA256-RSA256), create_order / wechat_notify / order_status endpoints, subscription activation on payment. 13 new tests (69 total passing). ruff + mypy clean."
     },
     {
       "id": "US-008",

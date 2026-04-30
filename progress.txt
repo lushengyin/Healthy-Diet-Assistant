@@ -81,3 +81,19 @@
   - The `_gate_report_for_plan` pattern can be reused for other Pro-gated content (weekly reports, diagnosis)
   - HTTPBearer returns 403 for missing credentials (not 401) — this was a pre-existing test bug exposed by adding the CurrentSubscription dependency
 ---
+
+## 2026-05-01 - US-007
+- What was implemented: WeChat Pay integration — PaymentOrder model + Alembic migration, WeChatPayService with API v3 signing (SHA256-RSA256 via cryptography), POST /api/v1/payment/create-order (calls JSAPI, returns prepay sign for mini-program), POST /api/v1/payment/wechat-notify (verifies signature, activates subscription, idempotent), GET /api/v1/payment/orders/{order_no} (returns order status), subscription activation on payment (monthly=30d, yearly=365d), amount verification from server record (never trust client).
+- Files changed: app/models/payment_order.py (new), app/schemas/payment.py (new), app/services/wechat_pay.py (new), app/api/v1/payment.py (new), alembic/versions/8g9h0i1j2a3b_add_payment_orders.py (new), tests/test_payment.py (new). Updated: app/models/__init__.py (register PaymentOrder), app/api/v1/router.py (register payment_router), .env.example (already had WeChat Pay vars).
+- **Learnings for future iterations:**
+  - WeChat Pay API v3 uses `WECHATPAY2-SHA256-RSA256` Authorization header with message format `METHOD\nPATH\nTIMESTAMP\nNONCE\nBODY\n`
+  - Prepay sign for mini-program uses format `APPID\nTIMESTAMP\nNONCE\nprepay_id=XXX\n` signed with merchant private key
+  - Callback verification uses message `TIMESTAMP\nNONCE\nBODY\n` against platform certificate
+  - `cast(rsa.RSAPublicKey, pubkey)` needed to narrow `public_key()` return type for mypy since `cryptography` returns a union type
+  - Payment order amount is always read from server-side record (PLAN_PRICES dict), never from client request — critical security pattern
+  - Notification callback must be idempotent: check `order.status == "paid"` before processing
+  - `plan` field in PaymentOrder uses "monthly"/"yearly" values (not "pro"/"free" like Subscription.plan)
+  - WeChat Pay JSAPI requires the payer's `openid` — endpoint validates `current_user.wx_openid` is not None before creating order
+  - The `scalar_one_or_none()` method on SQLAlchemy Result is synchronous — mock DB sessions should use `MagicMock` (not `AsyncMock`) for result objects, but the `execute()` itself is async
+  - When testing endpoints that use `DBSession` without the full `override_deps_*` fixture, a separate `override_db_only` fixture is needed to prevent real DB connections
+---
