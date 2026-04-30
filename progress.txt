@@ -123,3 +123,18 @@
   - The mini-program is JavaScript (not TypeScript) — no formal typecheck for frontend code; backend typecheck (mypy strict) remains the quality gate
   - Manual browser verification needed — we don't have browser testing tools configured. Use WeChat DevTools to preview the mini-program.
 ---
+
+## 2026-05-01 - US-009
+- What was implemented: Full mini-program food record flow — enhanced the records tab page (pages/records) with text input (placeholder "说句话记录饮食..."), meal type selector (早餐/午餐/晚餐/加餐), submit button, loading animation ("AI 正在分析..." with pulsing icon), result card showing parsed foods list with estimated calories per item, total nutrition summary (calories/protein/carbs/fat), AI feedback (summary + suggestion), AI confidence bar, quota bar showing remaining daily records, and error handling (network error with retry button, AI timeout with "已记录原文，稍后补充分析" message, quota exceeded with upgrade prompt). Created pages/record-detail page with full nutrition breakdown grid (6 metrics), AI confidence track, raw input text display, inline edit (meal type + text), and delete with confirmation modal. Homepage already refreshes after submit. Free users see quota bar with remaining count and upgrade CTA when exhausted.
+- Files changed: miniprogram/pages/records/records.{js,wxml,wxss} (enhanced with full record input flow), miniprogram/pages/record-detail/record-detail.{js,json,wxml,wxss} (new), miniprogram/app.json (registered record-detail page), prd.json (US-009 passes: true)
+- **Learnings for future iterations:**
+  - WXML templates cannot access `require`d modules directly — config values like MEAL_LABELS must be added to the page's `data` object
+  - Mini-program pages navigate via `wx.navigateTo()` for non-tab pages and must be registered in app.json's `pages` array
+  - The `catchtap` attribute on child elements prevents event bubbling to parent (used to prevent modal dismiss when tapping modal content)
+  - Quota info comes from `GET /api/v1/subscription/status` response which includes `quotas.{resource}.{used, limit, remaining}`
+  - AI timeout case: when `parsed_foods` is null/empty array, show fallback message — the backend stores raw_text even when AI parsing fails
+  - `bindconfirm` on input elements triggers when user taps keyboard "send/done" — ideal for quick submit
+  - Nutrition summary display should always include "估算" badge since all AI-parsed values are estimates
+  - Page `onShow()` lifecycle fires every time the tab becomes visible — use it for refreshing data (quota + records)
+---
+

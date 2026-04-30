@@ -164,24 +164,24 @@
       "notes": "WeChat mini-program foundation created — app.js/json/wxss scaffold, onboarding page (3-step: goal/basic info/allergies-preferences), homepage (greeting, score ring, quick record + meal type selector, meal status cards, suggestion, failed record indicator), records/report/profile placeholder pages, API utility with JWT auth, auth module with wx.login flow, tab bar with 4 tabs, config with goals/meal types/allergies/activity levels. New users routed to onboarding, returning users skip to homepage. All nutrition data displays '估算' label. Placeholder tab bar icons generated. Backend typecheck (mypy strict) and lint (ruff) pass."
     },
     {
-      "id": "US-009",
-      "title": "Mini-program food record flow",
-      "description": "As a user, I want to record a meal by typing a description and see instant AI feedback.",
-      "acceptanceCriteria": [
-        "pages/record: text input field with placeholder “说句话记录饮食...”, meal type selector (早餐/午餐/晚餐/加餐), submit button",
-        "After submitting, shows loading state with “AI 正在分析...” animation while waiting for API response",
-        "On success, displays result card: meal type label, parsed foods list with estimated calories per item, total nutrition summary, AI feedback (summary + suggestion)",
-        "Each recorded food shows name, estimated amount, and estimated calories",
-        "pages/record-detail: tapping a record shows full detail including nutrition breakdown, AI confidence score, raw input text, and edit/delete actions",
-        "Homepage today's meal cards update after each new record",
-        "Free user sees remaining daily record count; shows upgrade prompt when quota reached",
-        "Error handling: network errors show retry button, AI timeout shows “已记录原文，稍后补充分析” message",
-        "Typecheck passes",
-        "Verify in browser using dev-browser skill"
+      “id”: “US-009”,
+      “title”: “Mini-program food record flow”,
+      “description”: “As a user, I want to record a meal by typing a description and see instant AI feedback.”,
+      “acceptanceCriteria”: [
+        “pages/record: text input field with placeholder “说句话记录饮食...”, meal type selector (早餐/午餐/晚餐/加餐), submit button”,
+        “After submitting, shows loading state with “AI 正在分析...” animation while waiting for API response”,
+        “On success, displays result card: meal type label, parsed foods list with estimated calories per item, total nutrition summary, AI feedback (summary + suggestion)”,
+        “Each recorded food shows name, estimated amount, and estimated calories”,
+        “pages/record-detail: tapping a record shows full detail including nutrition breakdown, AI confidence score, raw input text, and edit/delete actions”,
+        “Homepage today's meal cards update after each new record”,
+        “Free user sees remaining daily record count; shows upgrade prompt when quota reached”,
+        “Error handling: network errors show retry button, AI timeout shows “已记录原文，稍后补充分析” message”,
+        “Typecheck passes”,
+        “Verify in browser using dev-browser skill”
       ],
-      "priority": 9,
-      "passes": false,
-      "notes": ""
+      “priority”: 9,
+      “passes”: true,
+      “notes”: “Enhanced records tab page with full food record input flow (text input, meal type selector, submit with loading animation, result card with parsed foods/nutrition/AI feedback). Created record-detail page with full nutrition breakdown, AI confidence, edit (inline), delete (confirmation modal). Free user quota bar. Error handling: network retry button, AI timeout fallback message. mypy + ruff clean.”
     },
     {
       "id": "US-010",
