@@ -125,12 +125,12 @@
       <view class="tag-grid">
         <view
           wx:for="{{allergies}}"
-          wx:key="*this"
-          class="tag {{utils.arrayIncludes(form.selectedAllergies, item) ? 'tag--active' : ''}}"
-          data-allergy="{{item}}"
+          wx:key="name"
+          class="tag {{item.selected ? 'tag--active' : ''}}"
+          data-allergy="{{item.name}}"
           bindtap="toggleAllergy"
         >
-          {{item}}
+          {{item.name}}
         </view>
       </view>
     </view>

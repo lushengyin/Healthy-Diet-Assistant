@@ -50,6 +50,14 @@ function request(path, options = {}) {
 }
 
 // Auth APIs
+function devLogin(username) {
+  return request('/auth/dev-login', {
+    method: 'POST',
+    data: { username },
+    needAuth: false
+  });
+}
+
 function wechatLogin(code) {
   return request('/auth/wechat-login', {
     method: 'POST',
@@ -170,6 +178,7 @@ function generateWeeklyReport() {
 
 module.exports = {
   request,
+  devLogin,
   wechatLogin,
   getUserProfile,
   updateUserProfile,

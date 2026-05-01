@@ -9,6 +9,10 @@ class WeChatLoginRequest(BaseModel):
     code: str = Field(..., description="WeChat wx.login() code")
 
 
+class DevLoginRequest(BaseModel):
+    username: str = Field(..., description="Test username for dev login")
+
+
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"

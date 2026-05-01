@@ -9,8 +9,8 @@
     <!-- Header Info -->
     <view class="detail-header">
       <view class="detail-meta">
-        <text class="detail-meal-label">{{MEAL_LABELS[record.meal_type] || record.meal_type}}</text>
-        <text class="detail-time">{{formatTime(record.recorded_at)}}</text>
+        <text class="detail-meal-label">{{record.mealTypeLabel}}</text>
+        <text class="detail-time">{{record.recordedTime}}</text>
       </view>
       <text class="detail-cal">{{record.calories_est || 0}}<text class="estimate-badge">估算 kcal</text></text>
     </view>
@@ -78,9 +78,9 @@
       <text class="card-label">AI 置信度</text>
       <view class="confidence-detail">
         <view class="confidence-track-large">
-          <view class="confidence-fill-large" style="width: {{record.ai_confidence * 100}}%"></view>
+          <view class="confidence-fill-large" style="width: {{record.confidenceWidth}}"></view>
         </view>
-        <text class="confidence-value-large">{{(record.ai_confidence * 100).toFixed(0)}}%</text>
+        <text class="confidence-value-large">{{record.confidencePercent}}%</text>
       </view>
     </view>
 

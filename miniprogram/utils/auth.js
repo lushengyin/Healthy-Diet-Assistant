@@ -14,6 +14,20 @@ const config = require('./config');
  * Returns user info object or throws error.
  */
 async function login() {
+  // Dev mode: skip wx.login, use dev-login endpoint directly
+  if (config.DEV_MODE) {
+    const username = 'dev_user_' + Date.now();
+    try {
+      const result = await api.devLogin(username);
+      wx.setStorageSync(config.STORAGE_KEYS.TOKEN, result.access_token);
+      // New dev user won't have profile
+      wx.setStorageSync(config.STORAGE_KEYS.IS_NEW_USER, true);
+      return { token: result.access_token, hasProfile: false };
+    } catch (err) {
+      throw err;
+    }
+  }
+
   return new Promise((resolve, reject) => {
     wx.login({
       success: async (loginRes) => {
@@ -24,7 +38,7 @@ async function login() {
 
         try {
           const result = await api.wechatLogin(loginRes.code);
-          wx.setStorageSync(config.STORAGE_KEYS.TOKEN, result.token);
+          wx.setStorageSync(config.STORAGE_KEYS.TOKEN, result.access_token);
 
           // Check if user has profile
           const hasProfile = result.has_profile || false;
@@ -32,7 +46,7 @@ async function login() {
 
           resolve({
             user: result.user,
-            token: result.token,
+            token: result.access_token,
             hasProfile
           });
         } catch (err) {

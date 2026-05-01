@@ -1,4 +1,7 @@
 const config = {
+  // Set to true during local development to bypass WeChat login
+  DEV_MODE: true,
+
   // API base URL — change to production URL before release
   API_BASE_URL: 'http://localhost:8000/api/v1',
 

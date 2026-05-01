@@ -5,32 +5,32 @@
     <view class="report-header card">
       <text class="report-date">{{reportDate}}</text>
       <view class="score-display">
-        <view class="score-ring" style="background: conic-gradient(var(--color-primary) {{report.score * 3.6}}deg, #eee 0deg)">
+        <view class="score-ring" style="{{report.scoreRingStyle}}">
           <view class="score-ring-inner">
-            <text class="score-value">{{report.score || '--'}}</text>
+            <text class="score-value">{{report.scoreText}}</text>
             <text class="score-label">健康分</text>
           </view>
         </view>
       </view>
-      <view wx:if="{{scoreChange !== null && scoreChange !== 0}}" class="score-change">
+      <view wx:if="{{scoreChangeVisible}}" class="score-change">
         <text wx:if="{{scoreChange > 0}}" class="score-change-up">↑ +{{scoreChange}}</text>
         <text wx:elif="{{scoreChange < 0}}" class="score-change-down">↓ {{scoreChange}}</text>
         <text class="score-change-vs">较昨日</text>
       </view>
-      <view wx:if="{{scoreChange === 0}}" class="score-change">
+      <view wx:if="{{scoreChangeFlat}}" class="score-change">
         <text class="score-change-flat">→ 持平</text>
       </view>
-      <text class="greeting-text">{{report.summary?.greeting || ''}}</text>
+      <text class="greeting-text">{{greetingText}}</text>
     </view>
 
     <!-- Structured Meal Summary -->
-    <view wx:if="{{mealSummary}}" class="card">
+    <view wx:if="{{mealSummaryGroups.length > 0}}" class="card">
       <text class="section-title">饮食概览<text class="estimate-badge">估算</text></text>
       <view class="meal-summary-list">
-        <block wx:for="{{mealTypes}}" wx:key="type">
-          <view wx:if="{{mealSummary[item.type] && mealSummary[item.type].length > 0}}" class="meal-summary-group">
+        <block wx:for="{{mealSummaryGroups}}" wx:key="type">
+          <view class="meal-summary-group">
             <text class="meal-summary-type">{{item.icon}} {{item.label}}</text>
-            <view wx:for="{{mealSummary[item.type]}}" wx:key="*this" wx:for-item="food" class="meal-summary-item">
+            <view wx:for="{{item.foods}}" wx:key="*this" wx:for-item="food" class="meal-summary-item">
               <text class="meal-summary-dot">•</text>
               <text>{{food}}</text>
             </view>
@@ -43,40 +43,12 @@
     <view wx:if="{{report.nutrition}}" class="card">
       <text class="section-title">营养摄入<text class="estimate-badge">估算</text></text>
       <view class="nutrition-list">
-        <view class="nutrition-item">
-          <text class="nutrition-label">热量</text>
+        <view wx:for="{{nutritionItems}}" wx:key="key" class="nutrition-item">
+          <text class="nutrition-label">{{item.label}}</text>
           <view class="nutrition-bar-container">
-            <view class="nutrition-bar" style="width: {{nutritionPercent.calories || 0}}%"></view>
+            <view class="nutrition-bar {{item.className}}" style="width: {{item.width}}"></view>
           </view>
-          <text class="nutrition-value">{{report.nutrition.calories.actual || 0}} / {{report.nutrition.calories.target || '--'}} kcal</text>
-        </view>
-        <view class="nutrition-item">
-          <text class="nutrition-label">蛋白质</text>
-          <view class="nutrition-bar-container">
-            <view class="nutrition-bar protein" style="width: {{nutritionPercent.protein || 0}}%"></view>
-          </view>
-          <text class="nutrition-value">{{report.nutrition.protein.actual || 0}} / {{report.nutrition.protein.target || '--'}} g</text>
-        </view>
-        <view class="nutrition-item">
-          <text class="nutrition-label">碳水</text>
-          <view class="nutrition-bar-container">
-            <view class="nutrition-bar carbs" style="width: {{nutritionPercent.carbs || 0}}%"></view>
-          </view>
-          <text class="nutrition-value">{{report.nutrition.carbs.actual || 0}} / {{report.nutrition.carbs.target || '--'}} g</text>
-        </view>
-        <view class="nutrition-item">
-          <text class="nutrition-label">脂肪</text>
-          <view class="nutrition-bar-container">
-            <view class="nutrition-bar fat" style="width: {{nutritionPercent.fat || 0}}%"></view>
-          </view>
-          <text class="nutrition-value">{{report.nutrition.fat.actual || 0}} / {{report.nutrition.fat.target || '--'}} g</text>
-        </view>
-        <view wx:if="{{report.nutrition.fiber}}" class="nutrition-item">
-          <text class="nutrition-label">纤维</text>
-          <view class="nutrition-bar-container">
-            <view class="nutrition-bar fiber" style="width: {{nutritionPercent.fiber || 0}}%"></view>
-          </view>
-          <text class="nutrition-value">{{report.nutrition.fiber.actual || 0}} / {{report.nutrition.fiber.target || '--'}} g</text>
+          <text class="nutrition-value">{{item.valueText}}</text>
         </view>
       </view>
     </view>
@@ -88,7 +60,7 @@
     </view>
 
     <!-- Highlights (Pro-gated by backend) -->
-    <view wx:if="{{report.highlights && report.highlights.length > 0}}" class="card">
+    <view wx:if="{{report.hasHighlights}}" class="card">
       <text class="section-title">✨ 亮点</text>
       <view wx:for="{{report.highlights}}" wx:key="*this" class="highlight-item">
         <text class="highlight-dot">•</text>
@@ -97,7 +69,7 @@
     </view>
 
     <!-- Concerns (Pro-gated by backend) -->
-    <view wx:if="{{report.concerns && report.concerns.length > 0}}" class="card">
+    <view wx:if="{{report.hasConcerns}}" class="card">
       <text class="section-title">⚠️ 需要关注</text>
       <view wx:for="{{report.concerns}}" wx:key="*this" class="concern-item">
         <text class="concern-dot">•</text>

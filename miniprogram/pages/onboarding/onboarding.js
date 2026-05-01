@@ -17,13 +17,11 @@ Page({
       selectedAllergies: [],
       preferences: ''
     },
-    allergies: config.COMMON_ALLERGIES,
+    allergies: config.COMMON_ALLERGIES.map(name => ({ name, selected: false })),
     activityLabels: config.ACTIVITY_LEVELS.map(l => l.label),
     activityIndex: 0,
     submitting: false,
-    utils: {
-      arrayIncludes: (arr, item) => arr.indexOf(item) > -1
-    }
+    isBasicInfoValid: false
   },
 
   onLoad() {
@@ -51,10 +49,12 @@ Page({
     this.setData({
       [`form.${field}`]: e.detail.value
     });
+    this.updateBasicInfoValid();
   },
 
   selectGender(e) {
     this.setData({ 'form.gender': e.currentTarget.dataset.gender });
+    this.updateBasicInfoValid();
   },
 
   onActivityChange(e) {
@@ -74,7 +74,13 @@ Page({
     } else {
       selected.push(allergy);
     }
-    this.setData({ 'form.selectedAllergies': selected });
+    this.setData({
+      'form.selectedAllergies': selected,
+      allergies: this.data.allergies.map(item => ({
+        ...item,
+        selected: selected.indexOf(item.name) > -1
+      }))
+    });
   },
 
   nextStep() {
@@ -97,9 +103,9 @@ Page({
     wx.pageScrollTo({ scrollTop: 0 });
   },
 
-  isBasicInfoValid() {
+  updateBasicInfoValid() {
     const { gender, age, height_cm, weight_kg } = this.data.form;
-    return gender && age && height_cm && weight_kg;
+    this.setData({ isBasicInfoValid: Boolean(gender && age && height_cm && weight_kg) });
   },
 
   async submitProfile() {

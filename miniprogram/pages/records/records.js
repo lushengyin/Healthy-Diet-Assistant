@@ -30,6 +30,7 @@ Page({
     quotaUsed: 0,
     quotaLimit: 3,
     quotaRemaining: 3,
+    quotaPercent: 0,
 
     // Latest result
     latestResult: null,
@@ -62,10 +63,13 @@ Page({
     try {
       const sub = await api.getSubscriptionStatus();
       if (sub && sub.quotas && sub.quotas.food_record) {
+        const quotaUsed = sub.quotas.food_record.used || 0;
+        const quotaLimit = sub.quotas.food_record.limit || 3;
         this.setData({
-          quotaUsed: sub.quotas.food_record.used || 0,
-          quotaLimit: sub.quotas.food_record.limit || 3,
-          quotaRemaining: sub.quotas.food_record.remaining || 0
+          quotaUsed,
+          quotaLimit,
+          quotaRemaining: sub.quotas.food_record.remaining || 0,
+          quotaPercent: quotaLimit ? Math.min(100, Math.round((quotaUsed / quotaLimit) * 100)) : 0
         });
       }
     } catch (err) {
@@ -146,7 +150,7 @@ Page({
 
     try {
       const result = await api.createFoodRecord(text, mealType);
-      this.setData({ latestResult: result });
+      this.setData({ latestResult: this.decorateResult(result) });
       notifications.requestDietNotificationSubscribe();
 
       wx.showToast({
@@ -207,5 +211,14 @@ Page({
 
   goHome() {
     wx.switchTab({ url: '/pages/index/index' });
+  },
+
+  decorateResult(result) {
+    const confidencePercent = Math.round((result.ai_confidence || 0) * 100);
+    return {
+      ...result,
+      confidencePercent,
+      confidenceWidth: `${confidencePercent}%`
+    };
   }
 });

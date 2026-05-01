@@ -36,8 +36,15 @@ Page({
 
     try {
       const record = await api.getFoodRecordDetail(this.data.recordId);
+      const confidencePercent = Math.round((record.ai_confidence || 0) * 100);
       this.setData({
-        record,
+        record: {
+          ...record,
+          mealTypeLabel: config.MEAL_LABELS[record.meal_type] || record.meal_type,
+          recordedTime: this.formatTime(record.recorded_at),
+          confidencePercent,
+          confidenceWidth: `${confidencePercent}%`
+        },
         loading: false,
         editText: record.raw_text || '',
         editMealType: record.meal_type || 'breakfast'
@@ -78,9 +85,16 @@ Page({
         raw_text: text,
         meal_type: this.data.editMealType
       });
+      const confidencePercent = Math.round((updated.ai_confidence || 0) * 100);
 
       this.setData({
-        record: updated,
+        record: {
+          ...updated,
+          mealTypeLabel: config.MEAL_LABELS[updated.meal_type] || updated.meal_type,
+          recordedTime: this.formatTime(updated.recorded_at),
+          confidencePercent,
+          confidenceWidth: `${confidencePercent}%`
+        },
         editing: false
       });
 

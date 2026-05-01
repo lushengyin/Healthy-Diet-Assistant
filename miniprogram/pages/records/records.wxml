@@ -33,7 +33,7 @@
     <view class="quota-bar">
       <text class="quota-text">今日剩余 {{quotaRemaining}}/{{quotaLimit}} 次</text>
       <view class="quota-progress">
-        <view class="quota-fill" style="width: {{quotaUsed / quotaLimit * 100}}%"></view>
+        <view class="quota-fill" style="width: {{quotaPercent}}%"></view>
       </view>
     </view>
   </view>
@@ -98,9 +98,9 @@
       <view wx:if="{{latestResult.ai_confidence != null}}" class="confidence-bar">
         <text class="confidence-label">AI 置信度</text>
         <view class="confidence-track">
-          <view class="confidence-fill" style="width: {{latestResult.ai_confidence * 100}}%"></view>
+          <view class="confidence-fill" style="width: {{latestResult.confidenceWidth}}"></view>
         </view>
-        <text class="confidence-value">{{(latestResult.ai_confidence * 100).toFixed(0)}}%</text>
+        <text class="confidence-value">{{latestResult.confidencePercent}}%</text>
       </view>
 
       <!-- AI Feedback -->
