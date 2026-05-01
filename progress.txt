@@ -211,3 +211,13 @@
   - Suggested questions are defined as a constant array in the page JS — no dynamic generation needed
 ---
 
+## 2026-05-01 - US-015
+- What was implemented: Notifications and fixed reminders — NotificationLog and NotificationSetting models, Alembic migration, notification settings API (`GET/PUT /api/v1/me/notification-settings`), WeChat subscribe message sender wrapper, NotificationService with daily max-2 cap, lunch/dinner missing-record reminder logic, daily report ready and weekly report ready notifications, scheduler jobs at 12:00, 18:00, 21:05, and Sunday 20:05, mini-program subscribe-message helper triggered after successful food record creation, and 6 notification tests.
+- Files changed: app/models/notification.py (new), app/schemas/notification.py (new), app/services/notification.py (new), alembic/versions/a0b1c2d3e4f5_add_notifications.py (new), tests/test_notifications.py (new), miniprogram/utils/notifications.js (new). Updated: app/core/config.py, .env.example, app/models/__init__.py, app/services/wechat.py, app/api/v1/users.py, app/tasks/scheduler.py, miniprogram/utils/api.js, miniprogram/utils/config.js, miniprogram/pages/records/records.js, prd.json, scripts/ralph/prd.json.
+- **Learnings for future iterations:**
+  - Subscribe message template IDs are configuration-only (`WECHAT_SUBSCRIBE_*_TEMPLATE_ID`) and must be filled before release.
+  - Sending failures are logged as `failed` notification logs and do not break scheduler jobs.
+  - The reminder job checks today's `FoodRecord` before sending lunch/dinner reminders, so users who already recorded are skipped.
+  - The 2-notification daily cap only counts successfully sent logs, while skipped/failed attempts are still auditable.
+  - Full verification passed: 87 tests, mypy, and ruff.
+---

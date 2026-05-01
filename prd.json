@@ -19,7 +19,7 @@
       ],
       "priority": 1,
       "passes": true,
-      "notes": "Initial backend scaffolding completed — FastAPI app, SQLAlchemy 2.0 async, Redis, Alembic, Docker Compose, health check, typecheck passes."
+      "notes": ""
     },
     {
       "id": "US-002",
@@ -38,7 +38,7 @@
       ],
       "priority": 2,
       "passes": true,
-      "notes": "Implemented User & UserProfile models, JWT auth, WeChat OAuth service, auth/users endpoints, Alembic migration. 8 tests passing, mypy/ruff clean."
+      "notes": ""
     },
     {
       "id": "US-003",
@@ -59,7 +59,7 @@
       ],
       "priority": 3,
       "passes": true,
-      "notes": "Food records CRUD API fully implemented with model, migration, schemas, and 10 tests. Also fixed pre-existing mypy strict mode issues in all test files (return type annotations, __all__ exports)."
+      "notes": ""
     },
     {
       "id": "US-004",
@@ -81,7 +81,7 @@
       ],
       "priority": 4,
       "passes": true,
-      "notes": "Implemented LLMProvider with OpenAI-compatible API, FoodParserService with prompt + validation + retry + fallback, AiCallLog model + migration, ai_response schemas. Updated POST /api/v1/food-records to trigger AI parsing. 12 new tests, 32 total passing. mypy + ruff clean."
+      "notes": ""
     },
     {
       "id": "US-005",
@@ -101,7 +101,7 @@
       ],
       "priority": 5,
       "passes": true,
-      "notes": "DailyReport model + migration, DailyReportService with AI prompt + retry + AiCallLog logging, POST/GET API endpoints with Redis lock, APScheduler cron job at 21:00, 12 new tests (44 total, 42 passing). ruff + mypy clean."
+      "notes": ""
     },
     {
       "id": "US-006",
@@ -121,7 +121,7 @@
       ],
       "priority": 6,
       "passes": true,
-      "notes": "Subscription model + migration, Redis quota tracking (food_record/chat), permission checking via check_and_increment, GET /api/v1/subscription/status with quotas, food record creation enforced with 429 on quota exceeded, history window enforced for free users (3 days), daily report content gated by plan (highlights/concerns/suggestions restricted for free), default free subscription on new user registration. 12 new tests (56 total passing). ruff + mypy clean."
+      "notes": ""
     },
     {
       "id": "US-007",
@@ -141,7 +141,7 @@
       ],
       "priority": 7,
       "passes": true,
-      "notes": "Implemented PaymentOrder model + Alembic migration, WeChatPayService with API v3 signing (SHA256-RSA256), create_order / wechat_notify / order_status endpoints, subscription activation on payment. 13 new tests (69 total passing). ruff + mypy clean."
+      "notes": ""
     },
     {
       "id": "US-008",
@@ -161,27 +161,27 @@
       ],
       "priority": 8,
       "passes": true,
-      "notes": "WeChat mini-program foundation created — app.js/json/wxss scaffold, onboarding page (3-step: goal/basic info/allergies-preferences), homepage (greeting, score ring, quick record + meal type selector, meal status cards, suggestion, failed record indicator), records/report/profile placeholder pages, API utility with JWT auth, auth module with wx.login flow, tab bar with 4 tabs, config with goals/meal types/allergies/activity levels. New users routed to onboarding, returning users skip to homepage. All nutrition data displays '估算' label. Placeholder tab bar icons generated. Backend typecheck (mypy strict) and lint (ruff) pass."
+      "notes": ""
     },
     {
-      “id”: “US-009”,
-      “title”: “Mini-program food record flow”,
-      “description”: “As a user, I want to record a meal by typing a description and see instant AI feedback.”,
-      “acceptanceCriteria”: [
-        “pages/record: text input field with placeholder “说句话记录饮食...”, meal type selector (早餐/午餐/晚餐/加餐), submit button”,
-        “After submitting, shows loading state with “AI 正在分析...” animation while waiting for API response”,
-        “On success, displays result card: meal type label, parsed foods list with estimated calories per item, total nutrition summary, AI feedback (summary + suggestion)”,
-        “Each recorded food shows name, estimated amount, and estimated calories”,
-        “pages/record-detail: tapping a record shows full detail including nutrition breakdown, AI confidence score, raw input text, and edit/delete actions”,
-        “Homepage today's meal cards update after each new record”,
-        “Free user sees remaining daily record count; shows upgrade prompt when quota reached”,
-        “Error handling: network errors show retry button, AI timeout shows “已记录原文，稍后补充分析” message”,
-        “Typecheck passes”,
-        “Verify in browser using dev-browser skill”
+      "id": "US-009",
+      "title": "Mini-program food record flow",
+      "description": "As a user, I want to record a meal by typing a description and see instant AI feedback.",
+      "acceptanceCriteria": [
+        "pages/record: text input field with placeholder “说句话记录饮食...”, meal type selector (早餐/午餐/晚餐/加餐), submit button",
+        "After submitting, shows loading state with “AI 正在分析...” animation while waiting for API response",
+        "On success, displays result card: meal type label, parsed foods list with estimated calories per item, total nutrition summary, AI feedback (summary + suggestion)",
+        "Each recorded food shows name, estimated amount, and estimated calories",
+        "pages/record-detail: tapping a record shows full detail including nutrition breakdown, AI confidence score, raw input text, and edit/delete actions",
+        "Homepage today's meal cards update after each new record",
+        "Free user sees remaining daily record count; shows upgrade prompt when quota reached",
+        "Error handling: network errors show retry button, AI timeout shows “已记录原文，稍后补充分析” message",
+        "Typecheck passes",
+        "Verify in browser using dev-browser skill"
       ],
-      “priority”: 9,
-      “passes”: true,
-      “notes”: “Enhanced records tab page with full food record input flow (text input, meal type selector, submit with loading animation, result card with parsed foods/nutrition/AI feedback). Created record-detail page with full nutrition breakdown, AI confidence, edit (inline), delete (confirmation modal). Free user quota bar. Error handling: network retry button, AI timeout fallback message. mypy + ruff clean.”
+      "priority": 9,
+      "passes": true,
+      "notes": ""
     },
     {
       "id": "US-010",
@@ -202,7 +202,7 @@
       ],
       "priority": 10,
       "passes": true,
-      "notes": "Enhanced existing pages/report/report tab page into full daily summary page. Fixed nutrition data keys (nested actual/target/unit), added score change indicator with arrow, structured meal summary per meal type, tomorrow tip card, fiber nutrition bar, pull-to-refresh triggers generation. mypy + ruff clean."
+      "notes": ""
     },
     {
       "id": "US-011",
@@ -221,7 +221,7 @@
       ],
       "priority": 11,
       "passes": true,
-      "notes": "Subscription page created — plan status card, monthly/yearly pricing cards with savings badge, feature comparison table, WeChat payment flow (create-order → wx.requestPayment → success animation), payment error handling, Pro feature gating (weekly report lock, 3-day paywall trigger on homepage), profile navigation to subscription page."
+      "notes": ""
     },
     {
       "id": "US-012",
@@ -241,7 +241,7 @@
       ],
       "priority": 12,
       "passes": true,
-      "notes": "Backend: ThreeDayDiagnosisService with AI prompt + retry + AiCallLog logging, GET /api/v1/reports/diagnosis/three-days endpoint with Redis lock and plan gating (free: preview score + first sentence of core_insight + upgrade CTA; Pro: full diagnosis). Frontend: pages/three-day-report with score ring, trends (up/down/stable), good signs (green), warning signs (yellow), core insight, numbered suggestions, insufficient data state, upgrade CTA. Homepage paywall card updated with '查看诊断' button linking to three-day-report. mypy + ruff clean."
+      "notes": ""
     },
     {
       "id": "US-013",
@@ -262,7 +262,7 @@
       ],
       "priority": 13,
       "passes": true,
-      "notes": "Implemented WeeklyReport model + migration, WeeklyReportService with AI prompt + retry + AiCallLog logging, GET /api/v1/reports/weekly/current and GET /api/v1/reports/weekly?week_start= with plan gating (free: preview score + first sentence of core_insight; Pro: full report with trends/good_habits/bad_habits/next_week_suggestions/recommended_recipes), POST /api/v1/reports/weekly/generate (Pro-only, 40301), APScheduler cron job Sundays 20:00 for Pro users, pages/weekly-report mini-program page with score ring/trends/good habits/bad habits/core insight/next week suggestions/recommended recipes, linked from report page weekly section. mypy + ruff clean, 69 tests passing."
+      "notes": ""
     },
     {
       "id": "US-014",
@@ -283,7 +283,7 @@
       ],
       "priority": 14,
       "passes": true,
-      "notes": "Implemented AI chat endpoint POST /api/v1/ai/chat with context injection (user profile + today's records + recent dates), quota checking (free: 1/day, Pro: 20/day), AiCallLog logging. Chat page (pages/chat) with message bubbles, suggested question chips, loading/error states. 12 new tests, 81 total passing. ruff + mypy clean."
+      "notes": ""
     },
     {
       "id": "US-015",
@@ -302,7 +302,7 @@
         "Tests pass"
       ],
       "priority": 15,
-      "passes": false,
+      "passes": true,
       "notes": ""
     }
   ]

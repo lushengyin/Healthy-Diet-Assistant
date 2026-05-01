@@ -6,9 +6,15 @@ from sqlalchemy import select
 
 from app.core.deps import CurrentUser, DBSession
 from app.models.user import User, UserProfile
+from app.schemas.notification import (
+    NotificationSettingsResponse,
+    NotificationSettingsUpdateRequest,
+)
 from app.schemas.user import ProfileUpdateRequest, UserWithProfileResponse
+from app.services.notification import NotificationService
 
 router = APIRouter(tags=["users"])
+notification_service = NotificationService()
 
 
 def _user_with_profile(user: User) -> dict[str, Any]:
@@ -69,3 +75,25 @@ async def update_profile(
     await db.flush()
     await db.refresh(user)
     return UserWithProfileResponse(**_user_with_profile(user))
+
+
+@router.get("/me/notification-settings", response_model=NotificationSettingsResponse)
+async def get_notification_settings(
+    current_user: CurrentUser,
+    db: DBSession,
+) -> NotificationSettingsResponse:
+    settings = await notification_service.get_or_create_settings(db, current_user.id)
+    await db.commit()
+    return NotificationSettingsResponse.model_validate(settings)
+
+
+@router.put("/me/notification-settings", response_model=NotificationSettingsResponse)
+async def update_notification_settings(
+    body: NotificationSettingsUpdateRequest,
+    current_user: CurrentUser,
+    db: DBSession,
+) -> NotificationSettingsResponse:
+    updates = body.model_dump(exclude_unset=True)
+    settings = await notification_service.update_settings(db, current_user.id, updates)
+    await db.commit()
+    return NotificationSettingsResponse.model_validate(settings)

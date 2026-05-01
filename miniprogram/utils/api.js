@@ -69,6 +69,17 @@ function updateUserProfile(profileData) {
   });
 }
 
+function getNotificationSettings() {
+  return request('/me/notification-settings');
+}
+
+function updateNotificationSettings(settings) {
+  return request('/me/notification-settings', {
+    method: 'PUT',
+    data: settings
+  });
+}
+
 // Food record APIs
 function getTodayRecords() {
   return request('/food-records/today');
@@ -162,6 +173,8 @@ module.exports = {
   wechatLogin,
   getUserProfile,
   updateUserProfile,
+  getNotificationSettings,
+  updateNotificationSettings,
   getTodayRecords,
   createFoodRecord,
   getFoodRecords,

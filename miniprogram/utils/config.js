@@ -49,6 +49,13 @@ const config = {
   PLAN_PRICES: {
     monthly: { price: '¥19.9', period: '月', label: '月度会员' },
     yearly: { price: '¥99', period: '年', label: '年度会员' }
+  },
+
+  // Fill these with WeChat subscribe message template IDs before release.
+  SUBSCRIBE_TEMPLATE_IDS: {
+    recordReminder: '',
+    dailySummary: '',
+    weeklyReport: ''
   }
 };
 

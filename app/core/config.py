@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     # WeChat
     WECHAT_APP_ID: str = ""
     WECHAT_APP_SECRET: str = ""
+    WECHAT_SUBSCRIBE_RECORD_TEMPLATE_ID: str = ""
+    WECHAT_SUBSCRIBE_DAILY_TEMPLATE_ID: str = ""
+    WECHAT_SUBSCRIBE_WEEKLY_TEMPLATE_ID: str = ""
 
     # LLM
     LLM_PROVIDER: str = ""

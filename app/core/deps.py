@@ -25,13 +25,18 @@ __all__ = [
 
 DBSession = Annotated[AsyncSession, Depends(get_db)]
 
-security_scheme = HTTPBearer()
+security_scheme = HTTPBearer(auto_error=False)
 
 
 async def get_current_user(
-    credentials: Annotated[HTTPAuthorizationCredentials, Depends(security_scheme)],
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(security_scheme)],
     db: DBSession,
 ) -> User:
+    if credentials is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Not authenticated"
+        )
+
     try:
         payload = decode_access_token(credentials.credentials)
         user_id = payload.get("sub")

@@ -1,6 +1,7 @@
 const app = getApp();
 const api = require('../../utils/api');
 const config = require('../../utils/config');
+const notifications = require('../../utils/notifications');
 
 Page({
   data: {
@@ -146,6 +147,7 @@ Page({
     try {
       const result = await api.createFoodRecord(text, mealType);
       this.setData({ latestResult: result });
+      notifications.requestDietNotificationSubscribe();
 
       wx.showToast({
         title: result.feedback?.summary || '记录成功',

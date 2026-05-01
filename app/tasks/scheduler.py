@@ -8,6 +8,7 @@ from app.db.base import async_session_factory
 from app.db.redis import redis_client
 from app.models.user import User
 from app.services.daily_report import DailyReportLock, DailyReportService
+from app.services.notification import NotificationService
 from app.services.weekly_report import WeeklyReportLock, WeeklyReportService
 
 logger = logging.getLogger(__name__)
@@ -15,6 +16,7 @@ logger = logging.getLogger(__name__)
 scheduler = AsyncIOScheduler()
 daily_report_service = DailyReportService()
 weekly_report_service = WeeklyReportService()
+notification_service = NotificationService()
 
 
 async def generate_daily_reports_for_active_users() -> None:
@@ -103,13 +105,107 @@ async def generate_weekly_reports_for_pro_users() -> None:
     logger.info(f"Weekly report generation complete: {generated} generated, {skipped} skipped")
 
 
+async def send_record_reminders(meal_type: str) -> None:
+    """Scheduled job: remind active users to record lunch or dinner."""
+    logger.info("Starting %s record reminders", meal_type)
+
+    async with async_session_factory() as db:
+        result = await db.execute(select(User).where(User.status == "active"))
+        users = result.scalars().all()
+
+        sent = 0
+        for user in users:
+            try:
+                did_send = await notification_service.send_record_reminder_if_needed(
+                    db, user, meal_type
+                )
+                if did_send:
+                    sent += 1
+            except Exception as e:
+                logger.error("Failed record reminder for user %s: %s", user.id, e)
+
+        await db.commit()
+
+    logger.info("%s record reminders complete: %s sent", meal_type, sent)
+
+
+async def send_daily_report_ready_notifications() -> None:
+    """Scheduled job: notify active users that daily reports are ready."""
+    logger.info("Starting daily report ready notifications")
+
+    async with async_session_factory() as db:
+        result = await db.execute(select(User).where(User.status == "active"))
+        users = result.scalars().all()
+
+        sent = 0
+        for user in users:
+            try:
+                did_send = await notification_service.send_daily_report_ready(db, user)
+                if did_send:
+                    sent += 1
+            except Exception as e:
+                logger.error("Failed daily report notification for user %s: %s", user.id, e)
+
+        await db.commit()
+
+    logger.info("Daily report ready notifications complete: %s sent", sent)
+
+
+async def send_weekly_report_ready_notifications() -> None:
+    """Scheduled job: notify active users that weekly reports are ready."""
+    logger.info("Starting weekly report ready notifications")
+
+    async with async_session_factory() as db:
+        result = await db.execute(select(User).where(User.status == "active"))
+        users = result.scalars().all()
+
+        sent = 0
+        for user in users:
+            try:
+                did_send = await notification_service.send_weekly_report_ready(db, user)
+                if did_send:
+                    sent += 1
+            except Exception as e:
+                logger.error("Failed weekly report notification for user %s: %s", user.id, e)
+
+        await db.commit()
+
+    logger.info("Weekly report ready notifications complete: %s sent", sent)
+
+
 def init_scheduler() -> None:
+    scheduler.add_job(
+        send_record_reminders,
+        "cron",
+        hour=12,
+        minute=0,
+        args=["lunch"],
+        id="record_reminder_lunch_job",
+        replace_existing=True,
+    )
+    scheduler.add_job(
+        send_record_reminders,
+        "cron",
+        hour=18,
+        minute=0,
+        args=["dinner"],
+        id="record_reminder_dinner_job",
+        replace_existing=True,
+    )
     scheduler.add_job(
         generate_daily_reports_for_active_users,
         "cron",
         hour=21,
         minute=0,
         id="daily_report_job",
+        replace_existing=True,
+    )
+    scheduler.add_job(
+        send_daily_report_ready_notifications,
+        "cron",
+        hour=21,
+        minute=5,
+        id="daily_report_ready_job",
         replace_existing=True,
     )
     scheduler.add_job(
@@ -121,8 +217,17 @@ def init_scheduler() -> None:
         id="weekly_report_job",
         replace_existing=True,
     )
+    scheduler.add_job(
+        send_weekly_report_ready_notifications,
+        "cron",
+        day_of_week="sun",
+        hour=20,
+        minute=5,
+        id="weekly_report_ready_job",
+        replace_existing=True,
+    )
     scheduler.start()
-    logger.info("Scheduler initialized with daily report job at 21:00 and weekly report job on Sunday at 20:00")
+    logger.info("Scheduler initialized with reports and notification reminder jobs")
 
 
 def shutdown_scheduler() -> None:

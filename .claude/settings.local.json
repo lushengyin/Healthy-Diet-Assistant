@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); s=[x for x in d['userStories'] if x['id']=='US-001'][0]; print\\(f'passes: {s[\\\\\"passes\\\\\"]}'\\)\")",
+      "Bash(python3 -c ' *)",
+      "Bash(python3)",
+      "Bash(git show *)",
+      "Bash(./scripts/ralph/ralph.sh --tool claude 2)",
+      "Bash(echo \"Ralph final run started with PID: $!\")"
+    ]
+  }
+}

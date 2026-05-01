@@ -50,3 +50,14 @@ Started: Fri May  1 01:53:55 CST 2026
   - The `FoodRecordsByMealType` response model groups records by meal_type for the mini-program's meal card display
 ---
 
+## Fri May  1 10:40:00 CST 2026 - US-015
+- Created `app/models/notification.py`: NotificationLog and NotificationSetting SQLAlchemy models.
+- Created `app/schemas/notification.py`: settings and log response/update schemas.
+- Created `app/services/notification.py`: WeChat subscribe sender, notification logging, max-2-per-day cap, missing lunch/dinner reminder logic, report-ready notifications.
+- Created Alembic migration `a0b1c2d3e4f5_add_notifications.py`.
+- Added `GET/PUT /api/v1/me/notification-settings`.
+- Updated scheduler with fixed jobs at 12:00, 18:00, 21:05, and Sunday 20:05.
+- Added mini-program subscribe-message helper triggered after successful food record creation.
+- Created `tests/test_notifications.py`: 6 tests covering settings API, daily cap, failure logging, and meal reminder logic.
+- **Verification:** 87 tests passed, mypy clean, ruff clean.
+---
