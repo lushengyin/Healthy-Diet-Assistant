@@ -22,7 +22,7 @@ function request(path, options = {}) {
         ...(token ? { Authorization: `Bearer ${token}` } : {})
       },
       success(res) {
-        if (res.statusCode === 200) {
+        if (res.statusCode >= 200 && res.statusCode < 300) {
           resolve(res.data);
         } else if (res.statusCode === 401) {
           // Token expired — clear and redirect to login
